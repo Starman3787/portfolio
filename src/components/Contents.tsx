@@ -5,7 +5,7 @@ const flatten = (items: Entry[]): Entry[] => items.flatMap((i) => [i, ...flatten
 // The velite config only puts ### headings in the toc, so this lists chapters.
 export function Contents({ toc }: { toc: Entry[] }) {
   return (
-    <ul>
+    <ul className="toc">
       {flatten(toc).map((e) => (
         <li key={e.url}>
           <a href={e.url}>{e.title}</a>

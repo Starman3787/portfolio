@@ -15,11 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = bySlug((await params).slug)
   if (!p) return {}
   const path = `/projects/${p.slug}`
+  const image = p.thumb ? abs(p.thumb.src) : '/og.png'
   return {
     title: p.title,
     description: p.summary,
     alternates: { canonical: path },
-    openGraph: { siteName: site.name, locale: 'en_GB', type: 'article', url: path, ...(p.thumb && { images: [abs(p.thumb.src)] }) },
+    openGraph: { siteName: site.name, locale: 'en_GB', type: 'article', url: path, images: [image] },
+    twitter: { card: 'summary_large_image', images: [image] },
   }
 }
 
@@ -28,10 +30,19 @@ export default async function ProjectPage({ params }: Props) {
   if (!p) notFound()
   const kind = kindLabel[p.kind]
   const side = sideProjects(p.slug)
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: site.name, path: '/' },
+      { name: p.title, path: `/projects/${p.slug}/` },
+    ].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  }
   return (
     <>
-      <SiteName />
-      <div className="wrap">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, '\\u003c') }} />
+      <header><SiteName /></header>
+      <main id="main" className="wrap">
         <p style={{ margin: '8px 0 0' }}><Link href={`/#${p.kind}`}>← Back to {kind}</Link></p>
         <h1>{p.title}</h1>
         <p className="small flush">
@@ -40,7 +51,9 @@ export default async function ProjectPage({ params }: Props) {
           <b>Progress: {statusLabel[p.status]}</b>
         </p>
 
-        <MDXContent code={p.body} components={{ Contents: () => <Contents toc={p.toc} /> }} />
+        <div className="prose">
+          <MDXContent code={p.body} components={{ Contents: () => <Contents toc={p.toc} /> }} />
+        </div>
 
         {side.length > 0 && (
           <p>
@@ -67,11 +80,13 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </p>
         )}
+      </main>
+      <footer className="wrap">
         <p className="small" style={p.tags.length ? undefined : { marginTop: 48 }}>
           <Link href="/">{site.name}</Link> » <Link href="/#projects">Projects</Link> » <Link href={`/#${p.kind}`}>{kind}</Link> » <Link href={`/projects/${p.slug}`}>{p.title}</Link>
         </p>
         <p className="small">Questions? <a href={`mailto:${site.email}`}>Email me</a>.</p>
-      </div>
+      </footer>
     </>
   )
 }

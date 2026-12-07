@@ -9,9 +9,12 @@ const groups = ['Software', 'Infrastructure', 'Hardware', 'Engineering']
 export default function CvPage() {
   return (
     <div className="wrap cv">
-      <p className="np" style={{ margin: '10px 0 0' }}><Link className="site-name" style={{ margin: 0 }} href="/">{site.name}</Link></p>
-      <p className="np" style={{ margin: '8px 0 0' }}><Link href="/">← Back</Link> · <a href="/cv.pdf">Download as PDF</a></p>
+      <header>
+        <p className="np" style={{ margin: '10px 0 0' }}><Link className="site-name" style={{ margin: 0 }} href="/">{site.name}</Link></p>
+        <p className="np" style={{ margin: '8px 0 0' }}><Link href="/">← Back</Link> · <a href="/cv.pdf">Download as PDF</a></p>
+      </header>
 
+      <main id="main">
       <h1>{site.name}</h1>
       <p>
         {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.github}>{site.github.replace('https://', '')}</a>
@@ -57,6 +60,7 @@ export default function CvPage() {
 
       <h2>Other</h2>
       <p>{cv.other.join(' · ')}</p>
+      </main>
     </div>
   )
 }

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { site } from '@/lib'
 
 export function SiteName({ home = false }: { home?: boolean }) {
-  return home ? <div className="site-name">{site.name}</div> : <Link className="site-name" href="/">{site.name}</Link>
+  return home ? <h1 className="site-name">{site.name}</h1> : <Link className="site-name" href="/">{site.name}</Link>
 }
 
 export function Questions() {

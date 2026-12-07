@@ -36,11 +36,22 @@ const parseImageTitle = (title: string, where: string) => {
   return { max, center, title: rest.join(' ') }
 }
 
+// Chapters are written as `###`; shift headings up one level so they nest under the page's <h1> (### -> h2, #### -> h3, ...). Runs after rehype-slug, so ids are unchanged.
+const rehypeShiftHeadings = () => (tree: any) => {
+  visit(tree, 'element', (node: any) => {
+    const m = /^h([3-6])$/.exec(node.tagName)
+    if (m) node.tagName = `h${Number(m[1]) - 1}`
+  })
+}
+
 // Wraps local images in <picture> with WebP sources, and sets width/height so the page does not shift while they load.
 const rehypeImageSize = () => async (tree: any, file: any) => {
   let imageNo = 0 // per-file counter: the first image is the likely LCP element
   const found: { img: any; parent: any; index: number }[] = []
   visit(tree, 'element', (node: any, index: number | undefined, parent: any) => {
+    if (node.tagName === 'img' && !String(node.properties?.alt ?? '').trim()) {
+      throw new Error(`Image without alt text in ${file.path}: ${node.properties?.src}. Write it as ![describe the image](src).`)
+    }
     if (node.tagName === 'img' && String(node.properties?.src).startsWith('/static/') && parent && index !== undefined) {
       found.push({ img: node, parent, index })
     }
@@ -110,7 +121,7 @@ const projects = defineCollection({
       cv: s.boolean().default(false),
       draft: s.boolean().default(false),
       toc: s.toc({ minDepth: 3, maxDepth: 3 }),
-      body: s.mdx({ rehypePlugins: [rehypeSlug, rehypeImageSize] }),
+      body: s.mdx({ rehypePlugins: [rehypeSlug, rehypeShiftHeadings, rehypeImageSize] }),
     })
     .transform((data, { meta }) => {
       const t = data.cover ?? firstImage.get(meta.path!)

@@ -19,8 +19,8 @@ export default async function SkillPage({ params }: Props) {
   if (!usedSkillIds.has(id)) notFound()
   return (
     <>
-      <SiteName />
-      <div className="wrap">
+      <header><SiteName /></header>
+      <main id="main" className="wrap">
         <p style={{ margin: '8px 0 0' }}><Link href="/#skills">← Back to Skills</Link></p>
         <h1>{skillName(id)}</h1>
         <p>Projects where I used it:</p>
@@ -29,8 +29,8 @@ export default async function SkillPage({ params }: Props) {
             <li key={p.slug}><Link href={`/projects/${p.slug}`}>{p.title}</Link> — {p.summary}</li>
           ))}
         </ul>
-        <Questions />
-      </div>
+      </main>
+      <footer className="wrap"><Questions /></footer>
     </>
   )
 }

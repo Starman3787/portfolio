@@ -27,7 +27,7 @@ function Row({ p, id, index }: { p: Project; id?: string; index: number }) {
   const label = parent ? `${p.kind}, side project of ${parent.title}` : p.kind
   return (
     <div id={id} className={parent ? 'row side' : 'row'}>
-      <Link className="thumb" href={href}>
+      <Link className="thumb" href={href} aria-hidden="true" tabIndex={-1}>
         {p.thumb ? (
           <picture>
             <source
@@ -53,8 +53,8 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
-      <SiteName home />
-      <div className="wrap">
+      <header><SiteName home /></header>
+      <main id="main" className="wrap">
         <p>{site.intro}</p>
         <p>
           <a href="#projects">Projects</a> · <a href="#work">Work</a> · <a href="#skills">Skills</a> · <Link href="/cv">CV</Link> ·{' '}
@@ -71,12 +71,13 @@ export default function Home() {
 
         <h2 id="work">Work</h2>
         <table className="work">
+          <caption className="sr-only">Work and education</caption>
           <tbody>
             {cv.experience.map((e) => (
-              <tr key={e.dates + e.role}><td>{e.dates}</td><td>{e.role}, {e.org}</td></tr>
+              <tr key={e.dates + e.role}><th scope="row">{e.dates}</th><td>{e.role}, {e.org}</td></tr>
             ))}
             {cv.education.map((e) => (
-              <tr key={e.dates + e.place}><td>Education</td><td>{e.place}, {e.dates}</td></tr>
+              <tr key={e.dates + e.place}><th scope="row">Education</th><td>{e.place}, {e.dates}</td></tr>
             ))}
           </tbody>
         </table>
@@ -98,8 +99,8 @@ export default function Home() {
         </ul>
         <p className="small">[Each skill links to the projects where I used it.]</p>
 
-        <Questions />
-      </div>
+      </main>
+      <footer className="wrap"><Questions /></footer>
     </>
   )
 }

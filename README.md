@@ -59,8 +59,8 @@ draft: false
 ## 3. Write a project page
 
 - Put `<Contents />` where the table of contents should appear.
-- Chapters are `###` headings, e.g. `### 2020 — First version`. The contents list is built from them.
-- Images: `![alt text](./images/x.jpg)`. No captions; explain the image in the paragraph after it.
+- Chapters are `###` headings, e.g. `### 2020 — First version`. The contents list is built from them, and on the page they become the section headings (`<h2>`) under the page title.
+- Images: `![alt text](./images/x.jpg)`. Alt text is required (an image without it fails the build). No captions; explain the image in the paragraph after it.
 - Asides are ordinary paragraphs starting with `Aside:`.
 
 ### Limit an image's size
