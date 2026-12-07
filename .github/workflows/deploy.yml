@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT_NAME: portfolio
+  PROJECT_NAME: jameschrysaphiades # also the *.pages.dev subdomain, which must be globally unique
 
 jobs:
   deploy:

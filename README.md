@@ -89,7 +89,9 @@ One-time setup:
 1. Cloudflare dashboard → My Profile → API Tokens → Create Token → "Create Custom Token" with permission **Account → Cloudflare Pages → Edit**.
 2. Copy your **Account ID** (dashboard home, right-hand side).
 3. GitHub repo → Settings → Secrets and variables → Actions → add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Push to `main`. The first run creates the Pages project `portfolio` if it doesn't exist (change `PROJECT_NAME` in the workflow to rename it).
+4. Push to `main`. The first run creates the Pages project `jameschrysaphiades` (jameschrysaphiades.pages.dev) if it doesn't exist (change `PROJECT_NAME` in the workflow to rename it).
+
+Custom domain (one-time, after the first successful deploy): `jameschrysaphiades.com` must be a zone in the same Cloudflare account (nameservers pointed at Cloudflare). Then Workers & Pages → `jameschrysaphiades` → Custom domains → Set up a custom domain → `jameschrysaphiades.com` (and again for `www.jameschrysaphiades.com`). Cloudflare adds the DNS records and certificate itself.
 
 Until the secrets exist, the workflow still builds (so broken content is caught) but skips the deploy. Don't also connect the repo through Cloudflare's own Git integration, or every push deploys twice.
 
