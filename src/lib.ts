@@ -22,4 +22,5 @@ export function dateRange(p: Project) {
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
 
-export const title = (page: string) => `${page} — ${site.name}`
+// Absolute URL for a site path or asset src.
+export const abs = (path: string) => new URL(path, site.url).href

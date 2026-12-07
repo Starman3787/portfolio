@@ -63,6 +63,16 @@ draft: false
 - Images: `![alt text](./images/x.jpg)`. No captions; explain the image in the paragraph after it.
 - Asides are ordinary paragraphs starting with `Aside:`.
 
+### Limit an image's size
+
+Add a title after the path. Images shrink on narrow screens and keep their aspect ratio.
+
+- At most 400 px wide: `![alt](./images/x.jpg "width=400")`
+- At most half the column: `![alt](./images/x.jpg "width=50%")`
+- Centred (default is left-aligned): `![alt](./images/x.jpg "width=400 center")`
+
+`width=<number>` or `width=<number>%` and `center` can be in any order. Any other words in the title are kept as the normal hover title. A bad width (`width=abc`, `width=0`) fails the build and names the file.
+
 Image processing is automatic: the build adds `.webp` copies (800 px and up to 1600 px wide) and shrinks originals to 1600 px max.
 
 ## 4. Skills

@@ -1,15 +1,16 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
-import { cv, dateRange, projects, site, skills, title } from '@/lib'
+import { cv, dateRange, projects, site, skills } from '@/lib'
 
-export const metadata: Metadata = { title: title('CV'), description: cv.summary }
+export const metadata: Metadata = { title: 'CV', description: cv.summary, alternates: { canonical: '/cv/' } }
 
 const groups = ['Software', 'Infrastructure', 'Hardware', 'Engineering']
 
 export default function CvPage() {
   return (
     <div className="wrap cv">
-      <p className="np" style={{ margin: '10px 0 0' }}><a className="site-name" style={{ margin: 0 }} href="/">{site.name}</a></p>
-      <p className="np" style={{ margin: '8px 0 0' }}><a href="/">← Back</a> · <a href="/cv.pdf">Download as PDF</a></p>
+      <p className="np" style={{ margin: '10px 0 0' }}><Link className="site-name" style={{ margin: 0 }} href="/">{site.name}</Link></p>
+      <p className="np" style={{ margin: '8px 0 0' }}><Link href="/">← Back</Link> · <a href="/cv.pdf">Download as PDF</a></p>
 
       <h1>{site.name}</h1>
       <p>
@@ -42,7 +43,7 @@ export default function CvPage() {
       {projects.filter((p) => p.cv).map((p) => (
         <div className="r" key={p.slug}>
           <span>{dateRange(p)}</span>
-          <div><a href={`/projects/${p.slug}/`}><b>{p.title}</b></a>: {p.summary}</div>
+          <div><Link href={`/projects/${p.slug}`}><b>{p.title}</b></Link>: {p.summary}</div>
         </div>
       ))}
 

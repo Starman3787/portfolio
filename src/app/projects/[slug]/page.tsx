@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { bySlug, formatDate, kindLabel, projects, sideProjects, site, skillName, statusLabel, title } from '@/lib'
+import { abs, bySlug, formatDate, kindLabel, projects, sideProjects, site, skillName, statusLabel } from '@/lib'
 import { MDXContent } from '@/components/MDXContent'
 import { Contents } from '@/components/Contents'
 import { Questions, SiteName } from '@/components/SiteName'
@@ -12,7 +13,14 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = bySlug((await params).slug)
-  return p ? { title: title(p.title), description: p.summary } : {}
+  if (!p) return {}
+  const path = `/projects/${p.slug}`
+  return {
+    title: p.title,
+    description: p.summary,
+    alternates: { canonical: path },
+    openGraph: { siteName: site.name, locale: 'en_GB', type: 'article', url: path, ...(p.thumb && { images: [abs(p.thumb.src)] }) },
+  }
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -24,7 +32,7 @@ export default async function ProjectPage({ params }: Props) {
     <>
       <SiteName />
       <div className="wrap">
-        <p style={{ margin: '8px 0 0' }}><a href={`/#${p.kind}`}>← Back to {kind}</a></p>
+        <p style={{ margin: '8px 0 0' }}><Link href={`/#${p.kind}`}>← Back to {kind}</Link></p>
         <h1>{p.title}</h1>
         <p className="small flush">
           Started {p.start}{p.updated && ` · last updated ${formatDate(p.updated)}`}
@@ -38,7 +46,7 @@ export default async function ProjectPage({ params }: Props) {
           <p>
             Side projects:{' '}
             {side.map((c, i) => (
-              <span key={c.slug}>{i > 0 && ', '}<a href={`/projects/${c.slug}/`}>{c.title}</a></span>
+              <span key={c.slug}>{i > 0 && ', '}<Link href={`/projects/${c.slug}`}>{c.title}</Link></span>
             ))}
             .
           </p>
@@ -55,12 +63,12 @@ export default async function ProjectPage({ params }: Props) {
           <p className="small" style={{ marginTop: 48 }}>
             Skills:{' '}
             {p.tags.map((t, i) => (
-              <span key={t}>{i > 0 && ', '}<a href={`/skills/${t}/`}>{skillName(t)}</a></span>
+              <span key={t}>{i > 0 && ', '}<Link href={`/skills/${t}`}>{skillName(t)}</Link></span>
             ))}
           </p>
         )}
         <p className="small" style={p.tags.length ? undefined : { marginTop: 48 }}>
-          <a href="/">{site.name}</a> » <a href="/#projects">Projects</a> » <a href={`/#${p.kind}`}>{kind}</a> » <a href={`/projects/${p.slug}/`}>{p.title}</a>
+          <Link href="/">{site.name}</Link> » <Link href="/#projects">Projects</Link> » <Link href={`/#${p.kind}`}>{kind}</Link> » <Link href={`/projects/${p.slug}`}>{p.title}</Link>
         </p>
         <p className="small">Questions? <a href={`mailto:${site.email}`}>Email me</a>.</p>
       </div>
