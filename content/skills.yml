@@ -52,6 +52,3 @@
 - id: stress-analysis
   name: Stress analysis
   group: Engineering
-- id: catia
-  name: CATIA
-  group: Engineering
