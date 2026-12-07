@@ -82,9 +82,15 @@ git add public/cv.pdf
 
 ## 6. Deploy on Cloudflare Pages
 
-- Framework preset: None
-- Build command: `npm run build`
-- Build output directory: `out`
-- Environment variable: `NODE_VERSION=22`
+`.github/workflows/deploy.yml` builds and deploys on every push. Pushes to `main` go live; other branches and pull requests get a preview URL (shown in the run summary).
+
+One-time setup:
+
+1. Cloudflare dashboard → My Profile → API Tokens → Create Token → "Create Custom Token" with permission **Account → Cloudflare Pages → Edit**.
+2. Copy your **Account ID** (dashboard home, right-hand side).
+3. GitHub repo → Settings → Secrets and variables → Actions → add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Push to `main`. The first run creates the Pages project `portfolio` if it doesn't exist (change `PROJECT_NAME` in the workflow to rename it).
+
+Until the secrets exist, the workflow still builds (so broken content is caught) but skips the deploy. Don't also connect the repo through Cloudflare's own Git integration, or every push deploys twice.
 
 `public/_headers` sets the cache and security headers.
