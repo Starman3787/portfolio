@@ -1,0 +1,31 @@
+summary: "[Two or three sentences: aerospace and electrical engineering student, what you build, and what you are looking for.]"
+experience:
+  - dates: 2020 – now
+    role: Founder and lead engineer
+    org: Quark Logger
+    orgUrl: https://quark.bot
+    note: "[One or two lines: a Discord logging bot on about 100,000 servers; what you own end to end.]"
+  - dates: "2026"
+    role: AI training contributor
+    org: Askable
+    note: "[One line.]"
+  - dates: Oct – Dec 2025
+    role: Chef
+    org: The Irish Way, Sydney
+    note: "[Cooked breakfasts and made sandwiches; trusted with opening and closing.]"
+  - dates: Nov 2021 – Aug 2025
+    role: Back grill and kitchen
+    org: Nando's
+    note: "[Trained new starters; covered shifts at short notice; Nandoca of the Month in first month.]"
+education:
+  - dates: "[YEAR] – now"
+    place: University of Sheffield
+    course: Aerospace and Electrical Engineering
+    note: "[Gap year 2026/27.]"
+  - dates: "2026"
+    place: UNSW Sydney
+    course: Exchange year
+    note: "[Control systems, aerospace design, spacecraft systems.]"
+other:
+  - Full UK driving licence
+  - Level 2 Food Hygiene and Safety

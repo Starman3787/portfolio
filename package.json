@@ -1,0 +1,32 @@
+{
+  "name": "portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "content": "velite build",
+    "dev": "velite build --watch & next dev",
+    "build": "NODE_ENV=production velite build --strict && next build",
+    "postbuild": "node scripts/images.mjs out/static",
+    "cv:pdf": "node scripts/cv-pdf.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-slug": "^6.0.0",
+    "sharp": "^0.35.6",
+    "velite": "^0.4.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.60.0",
+    "typescript": "^7.0.2",
+    "unist-util-visit": "^5.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

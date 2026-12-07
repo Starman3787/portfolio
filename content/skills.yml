@@ -1,0 +1,57 @@
+- id: typescript
+  name: TypeScript
+  group: Software
+- id: rust
+  name: Rust
+  group: Software
+- id: nodejs
+  name: Node.js
+  group: Software
+- id: nextjs
+  name: Next.js
+  group: Software
+- id: mysql
+  name: MySQL
+  group: Software
+- id: kubernetes
+  name: Kubernetes
+  group: Infrastructure
+- id: helm
+  name: Helm
+  group: Infrastructure
+- id: clickhouse
+  name: ClickHouse
+  group: Infrastructure
+- id: redis-streams
+  name: Redis Streams
+  group: Infrastructure
+- id: aerospike
+  name: Aerospike
+  group: Infrastructure
+- id: opentelemetry
+  name: OpenTelemetry
+  group: Infrastructure
+- id: cloudflare
+  name: Cloudflare
+  group: Infrastructure
+- id: pcb-design
+  name: PCB design
+  group: Hardware
+- id: embedded-firmware
+  name: Embedded firmware
+  group: Hardware
+- id: soldering
+  name: Soldering
+  group: Hardware
+- id: matlab-simulink
+  name: MATLAB/Simulink
+  group: Engineering
+- id: lqr-and-lmi-control
+  name: LQR and LMI control
+  group: Engineering
+- id: stress-analysis
+  name: Stress analysis
+  group: Engineering
+- id: catia
+  name: CATIA
+  group: Engineering
