@@ -1,0 +1,84 @@
+---
+title: Quark
+summary: "Quark is a Discord bot used by over 120,000 communities on Discord. It is built on TypeScript and Rust, and runs on a Kubernetes cluster with ClickHouse and Redis Streams."
+start: "2020"
+status: ongoing
+kind: software
+tags: [typescript, rust, nodejs, kubernetes, clickhouse, redis-streams]
+cv: true
+links:
+  - label: quark.bot
+    url: https://quark.bot
+---
+
+Quark is a Discord bot used by over 120,000 communities on Discord. It is built on TypeScript and Rust, and runs on a Kubernetes cluster with ClickHouse and Redis Streams.
+
+I started Quark in 2020 when I didn't know much about writing code, and it has grown to become one of the most popular bots on Discord. 
+
+<Contents />
+
+### 2020 - CyberApe (The First Bot)
+
+Quark was my second public bot, and was built upon the lessons learnt from my first Discord bot as well as my experience volunteering for top.gg with reviewing many hundreds of other publicly available bots.
+
+My first bot failed with a whimper. It reached maybe 100 servers at most before plateuing. Looking back, it is obvious why it failed. 
+
+So why did my first bot fail? Well, aside from the fact that it was basically entirely copy+pasted code from other projects, and was hosted on [glitch](https://glitch.com) (which is absolutely not designed for hosting a Discord bot), there were many issues with it, which I will go over here. Firstly, it was quite a generic bot. Thousands of other bots had these exact same features, and these features were publicly available online from open source code and youtube videos. It was the equivalent of AI slop, except in the pre-AI era. So there was no reason to choose my bot over any others. Secondly, it just wasn't a quality product at all. It was all thrown together by someone with basically zero coding experience, and this was evident. Most of my time was spent trying to make all the bits code from different open source repos work together.
+
+And then from reviewing bots at [top.gg](https://top.gg), I learnt *a lot* about what makes a bot successful. There was a very clear distinction between the successful bots and unsuccessful bots: the successful ones clearly had a lot of time, thought, effort and care put into them. They were intuitive, reliable, and simple, and didn't leave any room for the user to guess how to set them up and use them. The successful bots often had a very limited set of features for one specific purpose, rather than being a "multipurpose" bot as many of the lower-quality ones often were. Unfortunately, my first bot was firmly in the "unsuccessful" category. 
+
+![CyberApe](./images/cyberape.png)
+
+*The profile picture of my first bot, "CyberApe"*
+
+Sometime around 2020, I shut down my first bot, and took with me the lessons I learnt, to apply it to my next bot... Quark.
+
+### 2020 — [First hundred servers]
+
+[How people found it. What you had to learn quickly.]
+
+![Placeholder screenshot](./images/scaling.jpg)
+
+[Explain the screenshot.]
+
+### [YEAR] — [When it stopped scaling]
+
+[The point where the original design gave out. What the symptoms looked like.]
+
+[Explain the graph: what the line is doing and why.]
+
+[How you tracked down the cause.]
+
+Aside: [a short tangent — something odd you found along the way. The page can wander a little; that's part of the voice.]
+
+[What you changed, and what happened to the graph afterwards.]
+
+### [YEAR] — [The log pipeline]
+
+[Walk through how a deleted message ends up as a log, using the diagram.]
+
+[Discord gateway → gluon-gateway → Redis Stream → serverlog → webhook-2 → nirn-proxy → Discord webhooks. Explain each hop briefly, in the order it happens.]
+
+### [YEAR] — [Rewriting the gateway in Rust]
+
+[Why you came back to it, and what you'd learnt in the meantime.]
+
+[This is also where the [twilight fork](/projects/twilight-fork/) came from — a sentence on why you had to fork a library.]
+
+[Explain.]
+
+### [YEAR] — [Running my own cluster]
+
+[Moving to your own Kubernetes cluster on Hetzner. The worst outage and what it taught you.]
+
+### 2026 — [Logs on the web]
+
+[The newest chapter: the web log viewer and analytics, built on ClickHouse.]
+
+[Explain.]
+
+### Conclusion
+
+[Where it stands now, what you'd do differently, what's next.]
+
+It's live at [quark.bot](https://quark.bot). [Repo link, if public.]
