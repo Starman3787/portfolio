@@ -29,8 +29,8 @@ img, video { display: block; max-width: 100%; height: auto; }
 .row .meta { font-size: 13px; margin: 4px 0; }
 .ph, .thumb img { width: 100%; max-width: 1200px; aspect-ratio: 3 / 2; }
 .ph { background: #D6D6D6; }
-/* Whole photo, never cropped: letterboxed inside the 3:2 slot, aligned left. */
-.thumb img { object-fit: contain; object-position: left center; }
+/* Home thumbnails fill a uniform 3:2 slot (may crop); project pages never crop. */
+.thumb img { object-fit: cover; }
 .work { border-collapse: collapse; border: 0; max-width: 100%; }
 .work th, .work td { padding: 2px 24px 2px 0; vertical-align: top; }
 .work th { font-weight: normal; text-align: left; }

@@ -65,7 +65,7 @@ draft: false
 
 ### Image and video size
 
-Every image and video is scaled to fit inside the same box, at most 800 px wide and 600 px tall (`MEDIA_MAX_WIDTH` / `MEDIA_MAX_HEIGHT` in `velite.config.ts`). Nothing is cropped or stretched: landscape shots come out 800 px wide, portrait shots 600 px tall. Phone photos are turned the right way up automatically. On narrow screens everything shrinks to the screen width.
+Every image and video is scaled to fit inside the same box, at most 800 px wide and 600 px tall (`MEDIA_MAX_WIDTH` / `MEDIA_MAX_HEIGHT` in `velite.config.ts`). Nothing is cropped or stretched: landscape shots come out 800 px wide, portrait shots 600 px tall. Phone photos are turned the right way up automatically. On narrow screens everything shrinks to the screen width. (Home-page thumbnails are the exception: they fill a uniform 3:2 slot, so their edges can be cropped.)
 
 To make one smaller still, add a title after the path:
 
