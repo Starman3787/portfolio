@@ -43,6 +43,9 @@
 - id: embedded-firmware
   name: Embedded firmware
   group: Hardware
+- id: mechanical-design
+  name: Mechanical design
+  group: Hardware
 - id: soldering
   name: Soldering
   group: Hardware
@@ -54,4 +57,10 @@
   group: Engineering
 - id: stress-analysis
   name: Stress analysis
+  group: Engineering
+- id: pid-control
+  name: PID control
+  group: Engineering
+- id: kalman-filtering
+  name: Kalman filtering
   group: Engineering
