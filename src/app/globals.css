@@ -27,7 +27,10 @@ img, video { display: block; max-width: 100%; height: auto; }
 .row .text { flex: 1 1 320px; min-width: 0; }
 .row.side .text { flex-basis: 280px; }
 .row .meta { font-size: 13px; margin: 4px 0; }
-.ph, .thumb img { background: #D6D6D6; width: 100%; max-width: 1200px; aspect-ratio: 3 / 2; object-fit: cover; }
+.ph, .thumb img { width: 100%; max-width: 1200px; aspect-ratio: 3 / 2; }
+.ph { background: #D6D6D6; }
+/* Whole photo, never cropped: letterboxed inside the 3:2 slot, aligned left. */
+.thumb img { object-fit: contain; object-position: left center; }
 .work { border-collapse: collapse; border: 0; max-width: 100%; }
 .work th, .work td { padding: 2px 24px 2px 0; vertical-align: top; }
 .work th { font-weight: normal; text-align: left; }

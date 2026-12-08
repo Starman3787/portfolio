@@ -13,6 +13,16 @@ const skillIds = new Set(skillList.map((k) => k.id))
 // First local image of each project body, keyed by index.mdx path (used as the list thumbnail).
 const firstImage = new Map<string, { src: string; width: number }>()
 
+// Every image and video on a project page is scaled to fit inside the same box, never cropped or stretched.
+const MEDIA_MAX_WIDTH = 800
+const MEDIA_MAX_HEIGHT = 600
+const fitWidth = (w: number, h: number) => Math.round(Math.min(w, MEDIA_MAX_WIDTH, (MEDIA_MAX_HEIGHT * w) / h))
+// Image size as displayed, i.e. after EXIF rotation (phone photos store portrait shots as rotated landscape).
+const imageSize = async (file: string) => {
+  const m = await sharp(file).metadata()
+  return (m.orientation ?? 1) >= 5 ? { width: m.height!, height: m.width! } : { width: m.width!, height: m.height! }
+}
+
 // scripts/images.mjs writes `<name>.webp` (max 1600 wide), `<name>-800.webp` (only if the original is wider than 800) and `<name>-480.webp` (only if wider than 480).
 const webpPath = (src: string, suffix = '') => src.replace(/\.(jpe?g|png)$/i, `${suffix}.webp`)
 const webpSrcset = (src: string, width: number) => {
@@ -98,23 +108,23 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
     const src = String(img.properties.src)
     const original = assets.get(basename(src))!
     const videoType = videoTypes[extname(original).toLowerCase()]
-    let sizes = '90vw'
     let loop = false
+    let cap: { px?: number; pct?: number } = {}
     if (typeof img.properties.title === 'string') {
       const opts = parseImageTitle(img.properties.title, `${file.path} (${videoType ? 'video' : 'image'} ${src})`)
       if (opts.loop && !videoType) throw new Error(`"loop" only works on videos, but ${file.path} uses it on image ${src}`)
       loop = opts.loop
-      if (opts.max || opts.center) {
-        let style = ''
-        if (opts.max) {
-          style = `max-width: ${opts.max.value}`
-          sizes = opts.max.px !== undefined ? `(max-width: ${opts.max.px}px) 90vw, ${opts.max.px}px` : `${+(opts.max.pct! * 0.9).toFixed(2)}vw`
-        }
-        if (opts.center) style += `${style ? '; ' : ''}margin-left: auto; margin-right: auto`
-        img.properties.style = style
-        if (opts.title) img.properties.title = opts.title
-        else delete img.properties.title
-      }
+      if (opts.max) cap = { px: opts.max.px, pct: opts.max.pct }
+      if (opts.center) img.properties.style = 'margin-left: auto; margin-right: auto'
+      if (opts.title) img.properties.title = opts.title
+      else delete img.properties.title
+    }
+    // Width inside the standard box; a "width=" directive can only make it smaller.
+    const sizeStyle = (w: number, h: number) => {
+      const px = Math.min(fitWidth(w, h), cap.px ?? Infinity)
+      const style = `width: ${px}px${cap.pct ? `; max-width: min(100%, ${cap.pct}%)` : ''}`
+      img.properties.style = img.properties.style ? `${style}; ${img.properties.style}` : style
+      return `(max-width: ${Math.ceil(px / 0.9)}px) 90vw, ${px}px`
     }
     if (videoType) {
       const bytes = statSync(original).size
@@ -125,12 +135,15 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
       const props: Record<string, any> = loop
         ? { autoPlay: true, muted: true, loop: true, playsInline: true }
         : { controls: true, preload: 'metadata', playsInline: true }
-      if (dims) Object.assign(props, dims)
+      if (dims) {
+        Object.assign(props, dims)
+        sizeStyle(dims.width, dims.height)
+      } else img.properties.style = `width: ${MEDIA_MAX_WIDTH}px${img.properties.style ? `; ${img.properties.style}` : ''}`
       const poster = posterFor(src, original)
       if (poster) props.poster = poster.src
       if (firstMedia) {
         firstMedia = false
-        if (poster && !firstImage.has(file.path)) firstImage.set(file.path, { src: poster.src, width: (await sharp(poster.file).metadata()).width! })
+        if (poster && !firstImage.has(file.path)) firstImage.set(file.path, { src: poster.src, width: (await imageSize(poster.file)).width })
       }
       if (img.properties.style) props.style = img.properties.style
       if (img.properties.title) props.title = img.properties.title
@@ -146,9 +159,10 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
       }
       continue
     }
-    const { width, height } = await sharp(original).metadata()
+    const { width, height } = await imageSize(original)
     img.properties.width = width
     img.properties.height = height
+    const sizes = sizeStyle(width, height)
     const first = imageNo++ === 0
     img.properties.loading = first ? 'eager' : 'lazy'
     if (first) img.properties.fetchPriority = 'high'

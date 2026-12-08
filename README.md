@@ -63,9 +63,11 @@ draft: false
 - Images: `![alt text](./images/x.jpg)`. Alt text is required (an image without it fails the build). No captions; explain the image in the paragraph after it.
 - Asides are ordinary paragraphs starting with `Aside:`.
 
-### Limit an image's size
+### Image and video size
 
-Add a title after the path. Images shrink on narrow screens and keep their aspect ratio.
+Every image and video is scaled to fit inside the same box, at most 800 px wide and 600 px tall (`MEDIA_MAX_WIDTH` / `MEDIA_MAX_HEIGHT` in `velite.config.ts`). Nothing is cropped or stretched: landscape shots come out 800 px wide, portrait shots 600 px tall. Phone photos are turned the right way up automatically. On narrow screens everything shrinks to the screen width.
+
+To make one smaller still, add a title after the path:
 
 - At most 400 px wide: `![alt](./images/x.jpg "width=400")`
 - At most half the column: `![alt](./images/x.jpg "width=50%")`
