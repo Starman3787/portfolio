@@ -13,6 +13,9 @@
 - id: mysql
   name: MySQL
   group: Software
+- id: python
+  name: Python
+  group: Software
 - id: kubernetes
   name: Kubernetes
   group: Infrastructure
