@@ -75,6 +75,14 @@ Add a title after the path. Images shrink on narrow screens and keep their aspec
 
 Image processing is automatic: the build adds `.webp` copies (800 px and up to 1600 px wide) and shrinks originals to 1600 px max.
 
+### Videos
+
+Same syntax as images, with an `.mp4`, `.webm` or `.mov` file: `![What it shows](./images/clip.mp4)`. Alt text is required (it becomes the video's label). Videos get playback controls and are not converted or shrunk.
+
+- Silent looping clip (autoplays, muted, no controls): `![alt](./images/clip.mp4 "loop")`
+- Size and position work as for images: `![alt](./images/clip.mp4 "width=600 center")`
+- Limit: 25 MiB per file (Cloudflare Pages); a larger video fails the build. Compress with `ffmpeg -i in.mp4 -vcodec libx264 -crf 28 -preset slow -an out.mp4`.
+
 ## 4. Skills
 
 Edit `content/skills.yml`. Each entry has `id` (slug), `name` and `group` (`Software`, `Infrastructure`, `Hardware` or `Engineering`). A project `tags` entry that is not an `id` here fails the build. A skill links to its projects on the home page once a project uses it.

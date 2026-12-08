@@ -30,6 +30,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # Video sizes and first-frame thumbnails need ffmpeg/ffprobe (preinstalled on most runner images).
+      - name: Ensure ffmpeg
+        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
       - run: npm ci
 
       - run: npm run build

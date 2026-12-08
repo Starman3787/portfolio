@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { basename, dirname, extname, join } from 'node:path'
 import sharp from 'sharp'
 import { parse } from 'yaml'
 import { visit } from 'unist-util-visit'
@@ -19,21 +20,56 @@ const webpSrcset = (src: string, width: number) => {
   return width > 800 ? `${webpPath(src, '-800')} 800w, ${full}` : full
 }
 
-// Image title directives: `"width=400"`, `"width=50%"`, `"center"` (whitespace-separated, any order). Other words stay as the title.
+// Videos use the image syntax: `![alt](./images/clip.mp4)`. Cloudflare Pages rejects files over 25 MiB.
+const videoTypes: Record<string, string> = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime' }
+const maxVideoBytes = 25 * 1024 * 1024
+
+// Width/height from ffprobe (swapped for 90/270 degree rotation). Returns undefined if ffprobe is missing or fails.
+const probeVideo = (file: string) => {
+  try {
+    const out = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_streams', '-of', 'json', file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    const st = JSON.parse(out).streams?.[0]
+    if (!st?.width || !st?.height) return undefined
+    const rot = Number(st.tags?.rotate ?? st.side_data_list?.find((d: any) => d.rotation !== undefined)?.rotation ?? 0)
+    return Math.abs(rot) % 180 === 90 ? { width: st.height as number, height: st.width as number } : { width: st.width as number, height: st.height as number }
+  } catch {
+    return undefined
+  }
+}
+
+// Poster = first frame as JPEG, written next to the copied assets (public/static/<video>-poster.jpg) so scripts/images.mjs makes its WebP variants.
+// Needs ffmpeg on PATH; returns undefined (no poster, no thumbnail) if it is missing or fails. Skipped if the poster is newer than the video.
+const posterFor = (videoSrc: string, original: string) => {
+  const posterSrc = videoSrc.replace(/\.[^./]+$/, '-poster.jpg')
+  const out = join('public/static', basename(posterSrc))
+  try {
+    if (!existsSync(out) || statSync(out).mtimeMs < statSync(original).mtimeMs) {
+      mkdirSync('public/static', { recursive: true })
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', original, '-frames:v', '1', '-q:v', '3', out], { stdio: 'ignore' })
+    }
+    return { src: posterSrc, file: out }
+  } catch {
+    return undefined
+  }
+}
+
+// Image/video title directives: `"width=400"`, `"width=50%"`, `"center"`, `"loop"` (videos only) (whitespace-separated, any order). Other words stay as the title.
 const parseImageTitle = (title: string, where: string) => {
   let max: { value: string; px?: number; pct?: number } | undefined
   let center = false
+  let loop = false
   const rest: string[] = []
   for (const tok of title.split(/\s+/).filter(Boolean)) {
     if (tok === 'center') center = true
+    else if (tok === 'loop') loop = true
     else if (tok.startsWith('width=')) {
       const v = tok.slice(6)
       const m = /^(\d+(?:\.\d+)?)(%?)$/.exec(v)
-      if (!m || Number(m[1]) <= 0) throw new Error(`Invalid image width "${v}" in ${where}: use width=<number> (pixels) or width=<number>% (greater than 0)`)
+      if (!m || Number(m[1]) <= 0) throw new Error(`Invalid width "${v}" in ${where}: use width=<number> (pixels) or width=<number>% (greater than 0). Other directives: center, loop (videos only)`)
       max = m[2] ? { value: `${m[1]}%`, pct: Number(m[1]) } : { value: `${m[1]}px`, px: Number(m[1]) }
     } else rest.push(tok)
   }
-  return { max, center, title: rest.join(' ') }
+  return { max, center, loop, title: rest.join(' ') }
 }
 
 // Chapters are written as `###`; shift headings up one level so they nest under the page's <h1> (### -> h2, #### -> h3, ...). Runs after rehype-slug, so ids are unchanged.
@@ -45,8 +81,10 @@ const rehypeShiftHeadings = () => (tree: any) => {
 }
 
 // Wraps local images in <picture> with WebP sources, and sets width/height so the page does not shift while they load.
+// Local .mp4/.webm/.mov files become <video> elements instead (no sharp, no <picture>).
 const rehypeImageSize = () => async (tree: any, file: any) => {
   let imageNo = 0 // per-file counter: the first image is the likely LCP element
+  let firstMedia = true // the first image or video of the page is the project's thumbnail
   const found: { img: any; parent: any; index: number }[] = []
   visit(tree, 'element', (node: any, index: number | undefined, parent: any) => {
     if (node.tagName === 'img' && !String(node.properties?.alt ?? '').trim()) {
@@ -58,9 +96,14 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
   })
   for (const { img, parent, index } of found) {
     const src = String(img.properties.src)
+    const original = assets.get(basename(src))!
+    const videoType = videoTypes[extname(original).toLowerCase()]
     let sizes = '90vw'
+    let loop = false
     if (typeof img.properties.title === 'string') {
-      const opts = parseImageTitle(img.properties.title, `${file.path} (image ${src})`)
+      const opts = parseImageTitle(img.properties.title, `${file.path} (${videoType ? 'video' : 'image'} ${src})`)
+      if (opts.loop && !videoType) throw new Error(`"loop" only works on videos, but ${file.path} uses it on image ${src}`)
+      loop = opts.loop
       if (opts.max || opts.center) {
         let style = ''
         if (opts.max) {
@@ -73,7 +116,37 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
         else delete img.properties.title
       }
     }
-    const { width, height } = await sharp(assets.get(basename(src))!).metadata()
+    if (videoType) {
+      const bytes = statSync(original).size
+      if (bytes > maxVideoBytes) {
+        throw new Error(`Video too large: ${original} is ${(bytes / 1048576).toFixed(1)} MiB (limit 25 MiB for Cloudflare Pages), used in ${file.path}. Compress it, e.g. ffmpeg -i in.mp4 -vcodec libx264 -crf 28 -preset slow -an out.mp4`)
+      }
+      const dims = probeVideo(original)
+      const props: Record<string, any> = loop
+        ? { autoPlay: true, muted: true, loop: true, playsInline: true }
+        : { controls: true, preload: 'metadata', playsInline: true }
+      if (dims) Object.assign(props, dims)
+      const poster = posterFor(src, original)
+      if (poster) props.poster = poster.src
+      if (firstMedia) {
+        firstMedia = false
+        if (poster && !firstImage.has(file.path)) firstImage.set(file.path, { src: poster.src, width: (await sharp(poster.file).metadata()).width! })
+      }
+      if (img.properties.style) props.style = img.properties.style
+      if (img.properties.title) props.title = img.properties.title
+      props.ariaLabel = img.properties.alt
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'video',
+        properties: props,
+        children: [
+          { type: 'element', tagName: 'source', properties: { src, type: videoType }, children: [] },
+          { type: 'element', tagName: 'a', properties: { href: src }, children: [{ type: 'text', value: 'Download the video' }] },
+        ],
+      }
+      continue
+    }
+    const { width, height } = await sharp(original).metadata()
     img.properties.width = width
     img.properties.height = height
     const first = imageNo++ === 0
@@ -89,7 +162,10 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
         img,
       ],
     }
-    if (!firstImage.has(file.path)) firstImage.set(file.path, { src, width: width! })
+    if (firstMedia) {
+      firstMedia = false
+      firstImage.set(file.path, { src, width: width! })
+    }
   }
 }
 
