@@ -169,6 +169,13 @@ export default defineConfig({
   output: { data: '.velite', assets: 'public/static', base: '/static/', name: '[name]-[hash:8].[ext]', clean: true },
   collections: { site, cv, skills, projects },
   prepare: ({ projects }) => {
+    // A side project whose parent is missing would silently vanish from the home page.
+    for (const p of projects) {
+      if (!p.parent) continue
+      const parent = projects.find((x) => x.slug === p.parent)
+      if (!parent) throw new Error(`content/projects/${p.slug}: parent "${p.parent}" doesn't exist — use the parent's folder name`)
+      if (parent.parent) throw new Error(`content/projects/${p.slug}: parent "${p.parent}" is itself a side project — side projects can't be nested`)
+    }
     if (process.env.NODE_ENV === 'production') {
       for (let i = projects.length - 1; i >= 0; i--) if (projects[i].draft) projects.splice(i, 1)
     }
