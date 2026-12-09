@@ -33,6 +33,8 @@ const webpSrcset = (src: string, width: number) => {
 // Videos use the image syntax: `![alt](./images/clip.mp4)`. Cloudflare Pages rejects files over 25 MiB.
 const videoTypes: Record<string, string> = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime' }
 const maxVideoBytes = 25 * 1024 * 1024
+// Audio uses the same syntax (`![alt](./audio/clip.mp3)`) and the same size limit. Never probed or converted.
+const audioTypes: Record<string, string> = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.ogg': 'audio/ogg' }
 
 // Width/height from ffprobe (swapped for 90/270 degree rotation). Returns undefined if ffprobe is missing or fails.
 const probeVideo = (file: string) => {
@@ -63,7 +65,7 @@ const posterFor = (videoSrc: string, original: string) => {
   }
 }
 
-// Image/video title directives: `"width=400"`, `"width=50%"`, `"center"`, `"loop"` (videos only) (whitespace-separated, any order). Other words stay as the title.
+// Image/video title directives: `"width=400"`, `"width=50%"`, `"center"`, `"loop"` (videos and audio only) (whitespace-separated, any order). Other words stay as the title.
 const parseImageTitle = (title: string, where: string) => {
   let max: { value: string; px?: number; pct?: number } | undefined
   let center = false
@@ -75,7 +77,7 @@ const parseImageTitle = (title: string, where: string) => {
     else if (tok.startsWith('width=')) {
       const v = tok.slice(6)
       const m = /^(\d+(?:\.\d+)?)(%?)$/.exec(v)
-      if (!m || Number(m[1]) <= 0) throw new Error(`Invalid width "${v}" in ${where}: use width=<number> (pixels) or width=<number>% (greater than 0). Other directives: center, loop (videos only)`)
+      if (!m || Number(m[1]) <= 0) throw new Error(`Invalid width "${v}" in ${where}: use width=<number> (pixels) or width=<number>% (greater than 0). Other directives: center, loop (videos and audio only)`)
       max = m[2] ? { value: `${m[1]}%`, pct: Number(m[1]) } : { value: `${m[1]}px`, px: Number(m[1]) }
     } else rest.push(tok)
   }
@@ -91,14 +93,14 @@ const rehypeShiftHeadings = () => (tree: any) => {
 }
 
 // Wraps local images in <picture> with WebP sources, and sets width/height so the page does not shift while they load.
-// Local .mp4/.webm/.mov files become <video> elements instead (no sharp, no <picture>).
+// Local .mp4/.webm/.mov files become <video> elements and .mp3/.m4a/.wav/.ogg files <audio> elements instead (no sharp, no <picture>).
 const rehypeImageSize = () => async (tree: any, file: any) => {
   let imageNo = 0 // per-file counter: the first image is the likely LCP element
   let firstMedia = true // the first image or video of the page is the project's thumbnail
   const found: { img: any; parent: any; index: number }[] = []
   visit(tree, 'element', (node: any, index: number | undefined, parent: any) => {
     if (node.tagName === 'img' && !String(node.properties?.alt ?? '').trim()) {
-      throw new Error(`Image without alt text in ${file.path}: ${node.properties?.src}. Write it as ![describe the image](src).`)
+      throw new Error(`Image, video or audio without alt text in ${file.path}: ${node.properties?.src}. Write it as ![describe what it shows or plays](src).`)
     }
     if (node.tagName === 'img' && String(node.properties?.src).startsWith('/static/') && parent && index !== undefined) {
       found.push({ img: node, parent, index })
@@ -108,11 +110,12 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
     const src = String(img.properties.src)
     const original = assets.get(basename(src))!
     const videoType = videoTypes[extname(original).toLowerCase()]
+    const audioType = audioTypes[extname(original).toLowerCase()]
     let loop = false
     let cap: { px?: number; pct?: number } = {}
     if (typeof img.properties.title === 'string') {
-      const opts = parseImageTitle(img.properties.title, `${file.path} (${videoType ? 'video' : 'image'} ${src})`)
-      if (opts.loop && !videoType) throw new Error(`"loop" only works on videos, but ${file.path} uses it on image ${src}`)
+      const opts = parseImageTitle(img.properties.title, `${file.path} (${videoType ? 'video' : audioType ? 'audio' : 'image'} ${src})`)
+      if (opts.loop && !videoType && !audioType) throw new Error(`"loop" only works on videos and audio, but ${file.path} uses it on image ${src}`)
       loop = opts.loop
       if (opts.max) cap = { px: opts.max.px, pct: opts.max.pct }
       if (opts.center) img.properties.style = 'margin-left: auto; margin-right: auto'
@@ -125,6 +128,27 @@ const rehypeImageSize = () => async (tree: any, file: any) => {
       const style = `width: ${px}px${cap.pct ? `; max-width: min(100%, ${cap.pct}%)` : ''}`
       img.properties.style = img.properties.style ? `${style}; ${img.properties.style}` : style
       return `(max-width: ${Math.ceil(px / 0.9)}px) 90vw, ${px}px`
+    }
+    if (audioType) {
+      const bytes = statSync(original).size
+      if (bytes > maxVideoBytes) {
+        throw new Error(`Audio too large: ${original} is ${(bytes / 1048576).toFixed(1)} MiB (limit 25 MiB for Cloudflare Pages), used in ${file.path}. Compress it, e.g. ffmpeg -i in.wav -codec:a libmp3lame -b:a 128k out.mp3`)
+      }
+      // Fixed width like other media so it lines up with images; no thumbnail, no first-media or first-image slot.
+      const style = `width: ${Math.min(MEDIA_MAX_WIDTH, cap.px ?? Infinity)}px${cap.pct ? `; max-width: min(100%, ${cap.pct}%)` : ''}`
+      const props: Record<string, any> = { controls: true, preload: 'none', style: img.properties.style ? `${style}; ${img.properties.style}` : style, ariaLabel: img.properties.alt }
+      if (loop) props.loop = true
+      if (img.properties.title) props.title = img.properties.title
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'audio',
+        properties: props,
+        children: [
+          { type: 'element', tagName: 'source', properties: { src, type: audioType }, children: [] },
+          { type: 'element', tagName: 'a', properties: { href: src }, children: [{ type: 'text', value: 'Download the audio' }] },
+        ],
+      }
+      continue
     }
     if (videoType) {
       const bytes = statSync(original).size

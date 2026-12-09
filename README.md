@@ -85,6 +85,15 @@ Same syntax as images, with an `.mp4`, `.webm` or `.mov` file: `![What it shows]
 - Size and position work as for images: `![alt](./images/clip.mp4 "width=600 center")`
 - Limit: 25 MiB per file (Cloudflare Pages); a larger video fails the build. Compress with `ffmpeg -i in.mp4 -vcodec libx264 -crf 28 -preset slow -an out.mp4`.
 
+### Audio
+
+Same syntax again, with an `.mp3`, `.m4a`, `.wav` or `.ogg` file: `![What you hear](./audio/clip.mp3)`. Alt text is required (it becomes the player's label). The folder next to `index.mdx` can have any name.
+
+- Size and position work as for images: `![alt](./audio/clip.mp3 "width=400 center")`. By default the player is 800 px wide, like other media, and shrinks on narrow screens.
+- `"loop"` makes it repeat; the controls stay and it never autoplays.
+- Limit: 25 MiB per file (Cloudflare Pages); a larger file fails the build. Compress with `ffmpeg -i in.wav -codec:a libmp3lame -b:a 128k out.mp3`.
+- The file is not loaded until someone presses play. Audio is never used as the project thumbnail.
+
 ## 4. Skills
 
 Edit `content/skills.yml`. Each entry has `id` (slug), `name` and `group` (`Software`, `Infrastructure`, `Hardware` or `Engineering`). A project `tags` entry that is not an `id` here fails the build. A skill links to its projects on the home page once a project uses it.
