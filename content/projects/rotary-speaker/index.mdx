@@ -8,17 +8,43 @@ tags: [soldering, mechanical-design]
 cv: true
 ---
 
-[A short paragraph about flexible-joint robot control.]
+The electric guitar solo in Pink Floyd's 'Comfortably Numb' has a certain feel to it, which I try to recreate.
 
 <Contents />
 
-### [A chapter]
+### Electric guitars
 
-[What happened, in order.]
+Electric guitars are unique in how they create their sound. Under and along the strings there are 'pickups', which form a magnetic field. Plucking the strings, causing them to vibrate, creates a disturbance in the magnetic field which results in a small electrical current due to electromagnetic induction. This electrical signal is passed into an amp, fitted with a speaker, and makes a sound.
+
+Because the instrument creates an electrical signal rather than the sound itself, it makes it very easy to modify the sound produced. This is why the electric guitar sounds so distinctly different across different songs. For example, Fleetwood Mac's 'Dreams' has a feel to it, which is completely different from The Killers' 'Mr Brightside', which is also completely different from Eddie Van Halen's solo in Michael Jackson's 'Beat It'.
+
+### Modifying the sound
+
+The main method of modifying the sound of the electric guitar is to use pedals. Pedals are electric circuits which take the analogue signal from the guitar and distort it in a particular way (different pedals do different things). Often, pedals are chained one after another to create further modification of the electric signal. The below image shows pedals, next to an amp.
+
+![Pedals](./images/pedals.JPG)
+
+Another method of modifying the sound of the electric guitar is to change the speaker being used, which is the goal of this project. While there are many types of speakers, in this project I am just concerned about rotary speakers.
 
 ![Rotary speaker](./images/rotary-speaker.JPG)
 
-![Pedals](./images/pedals.JPG)
+### How do rotary speakers work?
+
+Rotary speakers have 2 main components: the speaker itself, and a rotating section to direct the sound. 
+
+![Rotary speaker components](./images/rotary.mp4)
+
+The sound is directed in each direction as the rotating section directs it, which creates a wobbly noise where the pitch shifts. This is caused by the doppler effect, but also the reflections of the sound within the cabinet. You can hear what it sounds like in the below video:
+
+![Rotary speaker audio example](./images/rotary-audio-test.mp4)
+
+### Designing the rotary speaker
+
+The cabinet was designed using LibreCAD in 2D, as each panel is made of plywood and was laser cut. The size of the cabinet had to be based around the height of the rotary section, as minimal spacing is preferred between the speaker and the rotary section, and is also attached to a motor at the bottom of the cabinet. The panels were attached together using L brackets, and the door for the front was attached with a hinge to allow for easy access to the inside of the cabinet.
+
+I wanted the electronics to be as simple and manageable as possible, and this was the main guiding factor when designing the electronics. Firstly, the rotary speaker is designed to specifically be a speaker, rather than an amp. It was designed to connect to the audio jack of my existing amp. Secondly, there is no complex (and unnecessary) electronics inside, and it is mostly made of pre-made parts. Since I am very familar with drone parts, and had some lying around, I used a brushless motor along with an electronic speed controller (ESC) to control the rotary section. The ESC takes pulse width modulation (PWM) as the input signal to set the speed of the motor, so I used a premade PWM controller to control this input. The other circuitry is an audio board, which takes an audio jack input and allows for volume control and it outputs the signal to the speaker itself. Everything is powered from a board with voltage regulators, which takes 12VDC input and steps the voltage down.
+
+![Rotary speaker electronics](./images/rotary-electronics.png)
 
 ![Rotary speaker final product](./images/rotary-speaker-final.JPG)
 
