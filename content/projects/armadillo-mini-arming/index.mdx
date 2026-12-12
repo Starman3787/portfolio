@@ -11,10 +11,38 @@ Armadillo mini is a custom made PCB, intended to allow remote and safe arming an
 
 <Contents />
 
-### [A chapter]
+### Planning the software
 
-[What happened, in order.]
+Rockets can be dangerous as they contain explosives and rocket motors, both of which can cause serious injury if handled improperly. Having a safe arming system is not optional. 
 
-[Explain the photo.]
+The software I developed was more the V2 version, as there was already software being used to control arming of the rocket. However this existing software had a few shortfalls which needed to be addressed.
+
+### The issues and how they were addressed
+
+1. The arming board allowed multiple users to connect to it and control it at once
+
+- Explanation: If one user were to change the arming status, the other connected user would not know unless they were told. Furthermore, the webpage which displays the arming status would not update if another user were to modify the arming status. Both these factors can lead to confusion and potentially result in operational issues on launch day.
+
+- How this was addressed: The arming board's access point settings were set so only one connection could be made to it at a time, so only one user is ever in control of arming or disarming it.
+
+2. Arming was controlled by making a GET request to a particular URL
+
+The URL entered in a browser search bar makes GET requests, and most browsers store the user's search history and will automatically suggest visiting a page you have visited before. It is therefore very easy to accidentally arm the board this way from the browser autocompleting a url.
+
+3. The webpage which displayed the arming status was unclear
+
+The only indication of whether or not the board was armed was a tiny bit of text, in the same format as the text on the rest of the page, which said 'on' or 'off'.
+
+4. Arming was controlled by a button with no confirmation
+
+It's very possible to click a button on a webpage accidentally. If the rocket were to accidentally and unexpectedly be armed it could cause serious risks.
+
+All of these issues had to be addressed by my new software I was tasked to write.
+
+### Addressing the issues
+
+The new software addressed every issue:
+
+
 
 [https://github.com/TeamSunride/Armadillo-Mini](https://github.com/TeamSunride/Armadillo-Mini)
