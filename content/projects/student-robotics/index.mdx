@@ -8,13 +8,59 @@ tags: [python, pid-control, kalman-filtering]
 cv: true
 ---
 
-[A short paragraph about flexible-joint robot control.]
+I joined my school's student robotics team, taking charge of writing the robot's software. The competition involved both an online simulator-based game, as well as an in-person game with a physical robot built by our team.
+
+Overall, our team won for the first time in my school's history! 
 
 <Contents />
 
-### [A chapter]
+### The game
 
-[What happened, in order.]
+The game takes place in an arena with 4 quadrants. Each quadrant is the base of a single robot, and each team's robot starts in the same location in their quadrant.
+
+Each quadrant is filled with the same number of cubes, and there are a variety of different cube types which each hold different values. The gold cubes, positioned at the centre of the arena, hold the highest value whereas the bronze cubes have the lowest value. The aim of the game is to have the most points at the end of the game.
+
+### The competition
+
+The competition had two major components: the simulator competition and the physical competition, so we effectively had 2 different robots to write code for. However, the physical competition held the most weight since everything ultimately came down to a set of knock-out rounds, and the leaderboard only determined who you would end up against in the knockout rounds.
+
+Both robots were fitted with cameras which provided vision to detect the positions of cubes as well as the wall markers. The wall markers were all unique and in fixed, predetermined positions, which allowed for position finding. However, the markers on the cubes were all the same.
+
+### Writing software for the simulator competition
+
+The simulator competition happened first, a couple of months before the physical competition, so this was the first major milestone in terms of the software.
+
+The robot's code was written entirely in Python, as this was what was required by the competition. This was my first time of using Python properly, all my previous experience in it was really just writing small scripts. As you will read throughout this project, most of the problems I had to solve were ones that I had never encountered before and had to learn how to solve them as I went along.
+
+The first section of code I wrote was a PID controller to make the robot go to a cube. I had never written a PID controller before, neither did I really understand how they worked, I just knew they existed and that they were used in drones to allow the drone achieve a specific state. I watched many YouTube videos to try to understand how PID controllers work, and more specifically, how to implement one in Python for my use cases. 
+
+Firstly, the robot would slowly rotate on a fixed point, in order to see where the cubes are. Once a cube had been detected, it would then use a PD controller to rotate until it was directly facing that cube. Of course, the I component was not required because there is no steady-state error in this case. Once lined up with the cube, the robot had to approach the cube and grab it between it's claws. This required two more PD controllers: one for the heading, so the robot always goes to the cube and the cube lands between the claws, and another one to control the forward speed of the robot so that it doesn't smash right past the cube it is supposed to collect. Both these outputs had to be summed together and then converted to a power % setting for each of the two motors. The forward speed controller component had to be limited so that the motors were not saturated and the robot would respect the turn inputs (which are controlled by differential power to the motors). The controllers each had to be tuned, which was largely done using trial and error. Most of getting the controllers to work involved trial and error.
+
+The next problem to solve was that once the robot had collected a cube, it had to bring the cube back to it's base area. This was a very interesting problem to solve, and how I solved it was arguably what separated our robot from every other robot in the competition. The obvious solution was to use the wall markers, since their primary purpose was to facilitate position finding. However during testing I found the markers to be very intermittent. There was no guarantee that there would always be a marker in sight at every point when the robot is moving. Markers were often blocked by cubes, other robots, or part of the arena itself. When the robot was holding a cube this would also block part of the camera, reducing the chance of the robot being able to see any markers at a given moment in time. This was a problem for the PD controller's feedback loop, which needed continuous position data multiple times per second. My first thought was that this must be a similar problem to how an aircraft's autopilot works, since that relies on GPS which only provides a 1 Hz refresh rate, and the autopilot uses a controller which needs continuous position updates multiple times per second. So, I researched how this problem is solved in aircraft and discovered the Kalman filter. The role of the Kalman filter is to estimate the state of the robot (or aircraft).
+
+### Kalman filters and PID controllers
+
+In this section I will go into detail how these algorithms used in the robot work.
+
+To understand how a Kalman filter worked, I came across [https://kalmanfilter.net](https://kalmanfilter.net) which derives it from the ground up. Essentially, it uses Newton's equations of motion to estimate how the object moves over time and uses known positioning measurements to correct the position when it can.
+
+PID controllers are very simple to understand. They are made up of 3 components: proportional (P), integral (I), and derivative (D). Not every component is required for every use case. The object has a current state, and the goal of a PID controller is to get it to reach a desired state.
+
+Let's use the example of the robot going to a cube. There are two dimensions of control required: the speed that the robot goes forward, and the direction the robot is facing. Both these dimensions have their own controller, but I will just focus on the heading dimension to keep the explanation simple for now. Using the camera, the robot can see where the cube is. This provides the robot with data including the relative heading of the cube (the angle the cube is at relative to the robot's forward heading). The goal in this case is to get the robot's heading to line up directly to the cube, i.e. make the relative angle 0. 
+
+The P component takes the error (the relative angle of the cube) and multiplies it by a constant. This means the controller will give a larger output the further the cube is from the robot's heading, and a smaller output when the cube is almost aligned with the robot's heading, and zero output when the cube is exactly aligned with the robot's heading.
+
+The I component was not used for this use case (although later on for the physical robot it does get used, but I will explain why then). The I component is needed to handle steady state error. For example, say if you have a drone and you want it to reach and hold at a desired altitude. The P component alone cannot handle this because as soon as the drone reaches the altitude, the P component would go to 0 and the drone's motors would switch off. The I component works by integrating the error (which is essentially just multiplying the error by the feedback loop time and adding it to the previous I component value) and multiplying it by the integral constant.
+
+The D component takes the error and differentiates it, and multiplies that by the derivative constant. This allows the controller to take into account the rate of change of the error. This allows damping to be added. What this means is that for 2nd+ order systems, a higher proportional constant can result in overshoot and therefore oscillations around the desired state, but damping can reduce these oscillations.
+
+For each component there is a constant, which allows the PID controller to be tuned based on the dyanmics of the robot. As the I component wasn't required, this can be thought of as being set to 0. Increasing the P constant allows the robot to move towards the desired state faster, but this can result in overshoot and osciallations and even make the robot unstable. The D constant, as mentioned, increases damping and dulls the response of the controller, but too much will make the response very slow. A good balance had to be found between the two, and was done using trial and error.
+
+### The simulator competition
+
+The simulator competition went exceptionally well for us, with us clearly being significantly better than every other team in each game, and we were firmly at the top of the leaderboard.
+
+![Simulator competition](./images/robot-sim.mp4)
 
 ![Placeholder photo](./images/robot.png)
 
