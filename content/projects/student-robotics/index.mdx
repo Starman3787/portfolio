@@ -56,12 +56,30 @@ The D component takes the error and differentiates it, and multiplies that by th
 
 For each component there is a constant, which allows the PID controller to be tuned based on the dyanmics of the robot. As the I component wasn't required, this can be thought of as being set to 0. Increasing the P constant allows the robot to move towards the desired state faster, but this can result in overshoot and osciallations and even make the robot unstable. The D constant, as mentioned, increases damping and dulls the response of the controller, but too much will make the response very slow. A good balance had to be found between the two, and was done using trial and error.
 
+The Kalman filter provided a continuous source of state estimation, which was needed for the PID controller to operate with a fast refresh rate. As mentioned, the Kalman filter needs data such as the speed of the robot so that it can use Newton's equations of motions to update the state estimation. We did not have any measured value available for the robot's speed, so this had to be estimated from the power settings of the motors. I spent days of trying to find a relationship between the robot's power settings and it's speed, acceleration and jerk. I made graphs of each measurement and used a polynomial finder software to figure out the equation which most closely matched the behaviour. The equation took the motor's power setting and dt as inputs, and gave a speed, acceleration and the jerk over the given dt period, which was used to update the state estimation.
+
 ### The simulator competition
+
+To stress test the robot, I put the same code on each of the 4 robots in my simulator, and left it running until one of them broke. I then diagnosed this issue, fixed it, and repeated. There was a lot of data and optimisations I learnt simply from letting the simulation run many many times.
+
+This was a massive personal success for me, considering I had never implemented algorithms like this before, neither had I really written code for a robot before, and I was dealing with concepts which I had to teach myself and implement within the space of around 3-4 weeks. It was also a huge success for the team, as our robot was so significantly better than all the others and was constantly being praised by the judges throughout the simulator competition.
 
 The simulator competition went exceptionally well for us, with us clearly being significantly better than every other team in each game, and we were firmly at the top of the leaderboard.
 
+Below is some footage from the simulator competition. Our robot in this case was the yellow one in the bottom left. Most games went like this, where we completely dominated.
+
 ![Simulator competition](./images/robot-sim.mp4)
 
-![Placeholder photo](./images/robot.png)
+### Writing software for the big competition
 
-[Explain the photo.]
+The plan was that the simulator code should be easily transferrable to the physical robot, and the only changes that would be needed would be related to the drivers and the tuning of the PID controller and Kalman filter. unfortunately, for a variety of reasons, this was not the case.
+
+The first and biggest reason was the camera (and the vision processing) for the physical robot. The camera was extremely slow. It ran at a <3 Hz refresh rate (compared to the simulator robot's 60+ Hz refresh rate). This also meant that any vision processing results that we got were always 300+ ms delayed, i.e. the robot could only ever see 300+ ms in the past. This may not sound like a lot, but it was enough for the robot to be unstable, particularly when being closer to the cube it was trying to get. Within a certain distance of the cube, it would make a small correction, then 300+ ms later the cube would not be lined up and a big correction would occur and the robot would either completely overshoot the cube or have large oscillations.
+
+The second issue is that none of us on the team could figure out how to get the accelerometer working, which would have provided the state esimtation update for the Kalman filter. Although I believe we could have gotten this working, we had a strict deadline considering the competition was only a few weeks away, so I decided against pursuing it any further and just focused on getting *something* working. If I had gotten the accelerometer working, I believe we would have been able to reduce reliance on the camera and also make corrections to the data provided by the camera. The Kalman filter would have provided continuous state estimation, which could have been updated whenever a positioning marker was detected, and a 'map' of the arena could have been created by keeping a temporary record of the coordinates of the cube the robot was going for. Although this is probably quite optimistic given the time we had, the experience I had, and the fact that it was a cheap and noisy accelerometer.
+
+However, we did get the gyroscope working, and it turned out this was enough to get the robot working to a level I was happy with. The algorithm worked like this: slowly spin the robot to find cubes and positioning markers. Once the one you are looking for is detected, calculate the angle the robot needs to turn and the distance it needs to move, and turn using a PID controller tied to the gyroscope's readings. Then the robot can be commanded forward to cover the distance needed. There was no accurate way to tell how far the robot had travelled, so the distance measurements were converted into the amount of time to keep the motors powered on for, which we modelled using trial and error.
+
+Although the algorithm used in the physical robot was far from what I wanted it to be, it got the job done. I learnt a lot during these couple of weeks of implementing the software on the physical robot. One of the hardest decisions to make was at what point I should stop pursuing the original software implementation from the simulator robot, and when I should change my approach. 
+
+![Physical robot](./images/robot.png)
