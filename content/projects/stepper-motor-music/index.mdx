@@ -7,16 +7,24 @@ kind: software
 parent: split-flap
 ---
 
-[A short paragraph about kubernetes cluster.]
+Using stepper motors to play Megalovania
 
 <Contents />
 
-### [A chapter]
+### How stepper motors can play music
 
-[What happened, in order.]
+Every musical note has a particular frequency. If you get something to oscillate at that frequency, it will play that note. 
 
-![Placeholder photo](./images/stepper-motor-music.mp4)
+The stepper motors had to be stepped at the frequency of the note, and it would play the note.
 
-[Explain the photo.]
+### The algorithm
 
-[https://github.com/Starman3787/Stepper-Motor-Music](https://github.com/Starman3787/Stepper-Motor-Music)
+The algorithm was challenging because everything ran on a single CPU. The algorithm relied on polling and delays, with every loop iteration designed to take an approximately known period of time to execute. in each loop iteration, the oscillations of all the stepper motors had to be controlled, as well as the amount of time that the oscillations would occur for.
+
+I decided to use the Arduino framework to simplify the software, since this was a minor project which I decided to do while I was building the split-flap display. You can view the code [on github](https://github.com/Starman3787/Stepper-Motor-Music).
+
+The tldr of how it works is as follows: each note has a frequency, and each stepper motor has an array of notes for it to play as well as how long to play each note for. With every iteration of the loop, the software decides whether or not to keep playing the note, or move onto the next note. It also controls the oscillations to make the note.
+
+You can here the final result below! This is an edit of "Megalovania", played with stepper motors.
+
+![Megalovania on stepper motors](./images/stepper-motor-music.mp4)
