@@ -70,7 +70,7 @@ So, it made sense to design a driver PCB for each segment as well as a controlle
 
 ![Split flap segment PCB](./images/split-flap-pcb.png)
 
-For the controller board, this was hugely simplified too. A majority of the issues with the first design came from an issue with reading the data from the ESP8266 chip. I decided to use an ESP32 board for both the WiFi connection and controlling the segments, to remove a point of failure and also because there was no need for such a powerful MCU and the ESP32 could handle everything just fine on it's own.
+For the controller board, this was hugely simplified too. A majority of the issues with the first design came from an issue with reading the data from the ESP8266 chip over UART. I decided to use an ESP32 board for both the WiFi connection and controlling the segments, to remove a point of failure and also because there was no need for such a powerful MCU and the ESP32 could handle everything just fine on it's own.
 
 ### Conclusion
 
