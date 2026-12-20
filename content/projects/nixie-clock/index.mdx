@@ -16,6 +16,24 @@ One day I came across nixie tubes and thought they looked very cool and futurist
 
 Nixie tubes are cold-cathode gas-discharge displays, typically used around the 1950s. They can be found in various sizes, and are most commonly used to display numbers. They require around 180VDC to light up, and each number is a separate wire in the shape of that particular number. The voltage is applied one at a time to each number circuit in order to display it. The number is the cathode, and each tube has a mesh surrounding the number, which is the anode. Each tube is filled with a mixture of neon and argon, so when the high voltage is applied across the anode and cathode, the gas becomes ionised which causes the number to glow orange.
 
-Since nixie tubes are old technology, they can be hard to find as they are no longer widely manufactured. The nixie tubes I acquired were Soviet IN-14 nixie tubes from Ukraine.
+Since nixie tubes are old technology, they can be hard to find as they are no longer widely manufactured. The nixie tubes I acquired were Soviet IN-14 nixie tubes from Ukraine, as well as IN-3 nixie tubes which do not display any numbers.
 
 ![Nixie clock](./images/nixie-clock.png)
+
+### How does it work?
+
+It is built around an STM32 F4 Nucleo board. There is a DS3231 module which connects over I2C, and each nixie tube is connected to a K155ID1 driver. There are two voltage step-up boards, one which takes the 12VDC input and steps it up to 180VDC for the IN-14 nixie tubes, and the other stepped the 12VDC up to 80VDC for the IN-3 nixie tubes. The IN-3 nixie tubes flash as each second passes by. This is made possible by using a high voltage eletromagnetic switch which is controlled by the MCU and powers the 12VDC input to the voltage step-up module on or off. This also gives it a distinctive clicking noise for each second, which I really like.
+
+There are also some mechanical rotary switches which control the mode (off/on/change hours/change mins/change seconds), and the other allows the hours/mins/seconds to be set when in the appropriate mode.
+
+Every second the STM32F4 MCU reads the time from the DS3231 module over I2C, and subsequently toggles the seconds lights and sets the time displayed by the nixie tubes.
+
+The code can be found [here](https://github.com/Starman3787/nixie_clock).
+
+### Conclusion
+
+It is a cool addition to my room! It certainly adds some character and it is very rewarding seeing and using something I built. 
+
+The main challenge when building it was figuring out how to handle high voltages. Of course, a microcontroller pin (typically) operates in the range of 0-3V3, so it cannot easily control high voltages without additional equipment.
+
+In the future, I plan to build a PCB for it. It works great in it's current form, but the wiring is extremely messy, which is not an ideal combination with high voltages. 
