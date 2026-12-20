@@ -42,23 +42,39 @@ Every part was laser cut and assembled.
 
 Each segment contains a stepper motor and hall effect sensor, with each spool having a magnet fitted in a precise position. There is also a driver board fitted within each segment, as well as a controller board which controls all segments.
 
-![Stepper motor driver test](./images/stepper-motor-driver-test.JPG)
+In order to calibrate the position of the split flap, the hall effect sensor is used, shown below.
 
 ![Hall effect sensor](./images/hall-effect-sensor.JPG)
 
+When a magnet passes by the hall effect sensor, it is detected and outputs a signal. 
+
 ![Positioning magnet](./images/positioning-magnet.JPG)
+
+Each segment's driver consists of an A4988 stepper motor driver, as well as a few decoupling capacitors to ensure a smooth supply of power. The segment driver is connected to a central microcontroller, which connects to all the segments and controls and coordinates each one. Initially the central MCU was an STM32F767ZI Nucleo board, which had an ESP8266 connected to it for WiFi connectivity.
+
+![Stepper motor testing](./images/stepper-motor-testing.png)
+
+One issue I encountered was that each segment would work fine individually, but as soon as I connected up every segment and tried running all 5 at once, the stepper motors would start misbehaving and the power would cut out. I had no idea why this was happening. I tried doing some research, but not many people were using this many stepper motors at once and this was an extremely unfamiliar problem so I was struggling to know what to search and where to find answers. My goto solution in this case would be to ask on a forum such as Stack Overflow for electronics. However, I had recently been accepted into ChatGPT's beta program and decided to describe the issue to a very early version of ChatGPT, asking for a solution. It suggested using capacitors, so I tried it and it worked! Now with my current knowledge of electronics and PCB design, it makes complete sense looking back both in terms of why this was happening and the solution to use decoupling capacitors.
+
+### Designing the PCBs
+
+The initial prototyping design for the electronics worked fine, but the wiring was extremely messy.
+
+![Stepper motor driver test](./images/stepper-motor-driver-test.JPG)
 
 ![Split flap wiring](./images/split-flap-wiring.png)
 
 ![Split flap segment wiring](./images/split-flap-segment-wiring.png)
 
-![Stepper motor testing](./images/stepper-motor-testing.png)
-
-### Designing the PCBs
+So, it made sense to design a driver PCB for each segment as well as a controller PCB to control each segment driver. The driver PCB was extremely simple. It consolidated the connections to the stepper motor, the stepper motor driver, and the hall effect sensor and only had an input port for 3V3 (for the hall effect sensor), 5V (for the stepper motor driver), 12V (for the stepper motor), GND, and a pin for stepping the stepper motor as well as a pin for reading the hall effect sensor. It hugely simplified the wiring within each segment:
 
 ![Split flap segment PCB](./images/split-flap-pcb.png)
 
+For the controller board, this was hugely simplified too. A majority of the issues with the first design came from an issue with reading the data from the ESP8266 chip. I decided to use an ESP32 board for both the WiFi connection and controlling the segments, to remove a point of failure and also because there was no need for such a powerful MCU and the ESP32 could handle everything just fine on it's own.
+
 ### Conclusion
+
+I am very happy with how this project went! It was my first major electronics project and most stuff was built from scratch and had to be figured out along the way since there was not much guidance on how to do any of this at the time.
 
 ![Split flap final](./images/split-flap-final.png)
 
