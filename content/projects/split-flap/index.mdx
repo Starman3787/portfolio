@@ -8,19 +8,39 @@ tags: [pcb-design, embedded-firmware, soldering, mechanical-design]
 cv: true
 ---
 
-[A short paragraph about flexible-joint robot control.]
+Designing and building a split flap display which uses custom made PCBs and provides an over-the-air interface.
 
 <Contents />
 
-### [A chapter]
+### The idea
 
-[What happened, in order.]
+I am very intrigued by old technology. I had seen videos of split flap displays at train stations and airports, and wanted to build my own. 
+
+I planned to build 5 segments which would work in unison to display alphanumeric data. It would also connect to the internet to fetch data from an API to display on it. In this case, I wanted it to display the current value of Bitcoin. However, I also wanted it to provide an access point connection which would serve a webpage, allowing what it displayed to be controlled.
+
+This was quite ambitious considering it was the first embedded software project I ever did.
+
+### Building the display segments
+
+At the time, there wasn't really much available on how these things were built. There were a few videos of some people building their own, but I felt that most of these designs were not what I was going for. They just didn't look authentic in my opinion. So a lot of the design I had to figure out for myself.
+
+There are a few key components: the spool, the flaps, the rotation control mechanism and the front panel. I will talk through the design for each.
+
+The spool was made of MDF. The guiding element of the design for the spool was the size of the flaps, and the number of flaps. More and bigger flaps means a bigger circumference for the spool, and vice versa. The spool needed a way to be spun by a separate mechanism. The spool had a steel rod going through the centre, and out each side, to allow the spool to be mounted within the casing. The spool also had a gear attached to one side, to allow a belt to be attached which would turn the spool.
+
+The flaps were made of HIPS. I came to this decision based on testing out a variety of materials. I took a look at a few samples. Firstly, they all had to be black, and secondly they all had to offer quite a thin thickness. I chose HIPS because of it's appearance, as well as the noise it made on impact with another flap.
 
 ![Split flap segment](./images/split-flap.png)
 
-![Split flap segment PCB](./images/split-flap-pcb.png)
+The rotation control mechanism used a stepper motor, to allow for precise control, which turned a belt attached to the spool. It is a very simple yet reliable mechanism. 
 
-![Split flap final](./images/split-flap-final.png)
+The front panel was surprisingly quite important. The opening which allows the flap to be displayed needs to be a particular size so that the flaps are released and flap down at the correct moment in time. This was calculated using trial and error with a cardboard mockup, before getting the MDF front panel cut.
+
+Every part was laser cut and assembled.
+
+### Building the electronics
+
+Each segment contains a stepper motor and hall effect sensor, with each spool having a magnet fitted in a precise position. There is also a driver board fitted within each segment, as well as a controller board which controls all segments.
 
 ![Stepper motor driver test](./images/stepper-motor-driver-test.JPG)
 
@@ -34,4 +54,12 @@ cv: true
 
 ![Stepper motor testing](./images/stepper-motor-testing.png)
 
-[Explain the photo.]
+### Designing the PCBs
+
+![Split flap segment PCB](./images/split-flap-pcb.png)
+
+### Conclusion
+
+![Split flap final](./images/split-flap-final.png)
+
+[https://github.com/Starman3787/btc-split-flap](https://github.com/Starman3787/btc-split-flap)
