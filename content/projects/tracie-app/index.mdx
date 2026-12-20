@@ -7,18 +7,52 @@ kind: software
 parent: project-sunride
 ---
 
-[A short paragraph about kubernetes cluster.]
+Designing and building an app to display telemtry data from our custom made TRACIE board.
 
 <Contents />
 
-### [A chapter]
+### The task and the constraints
 
-[What happened, in order.]
-
-![TRACIE app](./images/tracie-app.PNG)
+The task was overall quite simple: we had to design and build an app which displays telemtry data from the TRACIE board fitted to a rocket. The TRACIE board had a groundstation already built and it plugged into a computer to output the data received.
 
 ![TRACIE](./images/tracie.JPG)
 
+However, we added some constraints which made the task considerably more challenging. Firstly, the app was to be built around the assumption that the user would not have any connection to the internet. Our rocket launches were often in remote areas (by design, since an out of control rocket can be dangerous), and there was no guarantee that there would be any internet connection. The second constraint was that the app shouldn't require the user to connect their device to an access point. Some of our other hardware, such as Armadillo mini, relied on a user to connect to it's access point to interface with the board, and since a device can only connect to one access point at a time, it doesn't make sense for more of our hardware to use this method of connection. 
+
+### Streaming data to the app
+
+The constraints we went with shut off many of our options for how an app with the functionality we needed could work. The telemetry data was accessible to a laptop plugged into the groundstation, but we had to tackle the challenge of sharing the telemetry data with an additional 10-50 other devices. We couldn't build a webserver, which would otherwise have been the obvious solution, since that would require either connecting to an access point or some connection to the internet. So, we had to go with bluetooth. Unfortunately, without additional specialised hardware, most laptops can only connect to a very limited number of additional devices over bluetooth, certainly not 10-50. Also, bluetooth isn't designed for very long distances, and at our rocket launches people are typically spread out over 500m or so. So a "bluetooth webserver" was not a solution either. We decided on a peer-to-peer bluetooth mesh network.
+
 ![TRACIE app plan](./images/tracie-app-plan.png)
 
-[Explain the photo.]
+### Designing the app
+
+The app had to be visually appealing and easy to use. We drew up a small mockup of the app so we had an idea of the layout we were going for.
+
+Also, the app had to provide useful data. The TRACIE board on the rocket only had a GPS, so we only had the longitude, latitude and altitude of the rocket to work with. We decided on building a Kalman filter so that other derived data about the state of the rocket could be provided. This included the rocket's vertical speed. 
+
+![TRACIE app](./images/tracie-app.PNG)
+
+### Implementing the server
+
+The server was responsible for reading the data received by the groundstation board over USB. This data was used to update a Kalman filter, so that an estimation of the rocket's state could be provided at any time.
+
+The server also had to manage the initial bluetooth connection from the app client, to start off the peer-to-peer network. The server then would regularly publish updates about the rocket's state to the peer-to-peer network.
+
+The server was built using Electron, which used Node.js for the backend as well as React for the frontend. It also had an SQLite database for persisting all the datapoints received over USB. This could then be used for later analysis, or even certain "rewind" features which I had in mind for the app which would allow a replay of the rocket launch.
+
+The code for the server is publicly available [here](https://github.com/TeamSunride/tracie-server).
+
+### Implementing the app
+
+The app was built using React Native. Keeping all the visual elements of this project within React made a lot of sense in terms of simplifying our work.
+
+Even though we did eventually manage to work out the bluetooth connection between the app and the server, it was not without it's difficulties. It took significantly longer than expected to get bluetooth working. Firstly, it was not something that I had ever done before. Secondly, there are so many updates to iPhones that guides on how to implement things, even from a year ago, can quickly become outdated. The same applied even to various packages on Github. Many were a few years old and no longer maintained and no longer worked. I even ended up having to write my own bluetooth wrapper in Swift in order to get the bluetooth manager package working.
+
+One of the other difficulties faced was getting Three.js working to display a 3D model of the rocket. Again, it was an unfamiliar package which I had no experience with, so it required quite a bit of learning and took quite a bit of time to get it working.
+
+The code for the app can be found [here](https://github.com/TeamSunride/tracie-app).
+
+### Conclusion
+
+We only had around 5-6 months to complete this project, and unfortunately we did not complete it when the year came to an end. We got some of the basic functionality working, such as receiving the data over USB from the groundstation, processing the data, publishing the data over bluetooth from the server to the app, as well as displaying this data in terms of numbers and on a map. I am very happy with what we managed to achieve, given the tight timeline (on top of all the university work at the time), but of course it would have been great to have taken this project to a state where it is regularly used in our rocket launches.
