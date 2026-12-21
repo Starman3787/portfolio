@@ -23,19 +23,17 @@ The software I developed was more the V2 version, as there was already software 
 
 - Explanation: If one user were to change the arming status, the other connected user would not know unless they were told. Furthermore, the webpage which displays the arming status would not update if another user were to modify the arming status. Both these factors can lead to confusion and potentially result in operational issues on launch day.
 
-- How this was addressed: The arming board's access point settings were set so only one connection could be made to it at a time, so only one user is ever in control of arming or disarming it.
-
 2. Arming was controlled by making a GET request to a particular URL
 
-The URL entered in a browser search bar makes GET requests, and most browsers store the user's search history and will automatically suggest visiting a page you have visited before. It is therefore very easy to accidentally arm the board this way from the browser autocompleting a url.
+- Explanation: The URL entered in a browser search bar makes GET requests, and most browsers store the user's search history and will automatically suggest visiting a page you have visited before. It is therefore very easy to accidentally arm the board this way from the browser autocompleting a url.
 
 3. The webpage which displayed the arming status was unclear
 
-The only indication of whether or not the board was armed was a tiny bit of text, in the same format as the text on the rest of the page, which said 'on' or 'off'.
+- Explanation: The only indication of whether or not the board was armed was a tiny bit of text, in the same format as the text on the rest of the page, which said 'on' or 'off'.
 
 4. Arming was controlled by a button with no confirmation
 
-It's very possible to click a button on a webpage accidentally. If the rocket were to accidentally and unexpectedly be armed it could cause serious risks.
+- Explanation: It's very possible to click a button on a webpage accidentally. If the rocket were to accidentally and unexpectedly be armed it could cause serious risks.
 
 All of these issues had to be addressed by my new software I was tasked to write.
 
@@ -43,6 +41,26 @@ All of these issues had to be addressed by my new software I was tasked to write
 
 The new software addressed every issue:
 
+1. The arming board allowed multiple users to connect to it and control it at once
 
+- How this was addressed: The arming board's access point settings were set so only one connection could be made to it at a time, so only one user is ever in control of arming or disarming it.
 
-[https://github.com/TeamSunride/Armadillo-Mini](https://github.com/TeamSunride/Armadillo-Mini)
+2. Arming was controlled by making a GET request to a particular URL
+
+- How this was addressed: The API was changed so that the arming endpoints were controlled using POST requests.
+
+3. The webpage which displayed the arming status was unclear
+
+- How this was addressed: The main feature of the page became the arming status, with clear and intuitive colour coding.
+
+4. Arming was controlled by a button with no confirmation
+
+- How this was addressed: Clicking the "arm" button now responds with a popup, prompting the user to enter a randomly generated code to confirm that the board should be armed.
+
+### Conclusion
+
+To determine the issues, we worked closely with the launch team to get their feedback and also identified some of the more technical issues ourselves. We created a risk matrix of all the issues we could come up with, based on the likelihood that the issue would happen and the risk if it were to happen, and worked on mitigating each of these issues either through code or working with the launch team and providing them with some guidance. 
+
+One of my biggest takeaways from this small project was the value of user feedback. When an interface is first written, what may seem intuitive to the developer may feel confusing for the end user. It is important to listen to the user when they ask questions about the software or identify where improvements can be made.
+
+[You can check out the code here!](https://github.com/TeamSunride/Armadillo-Mini)
