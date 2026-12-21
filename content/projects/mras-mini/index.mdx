@@ -7,16 +7,26 @@ kind: hardware
 parent: project-sunride
 ---
 
-[A short paragraph about kubernetes cluster.]
+MRAS mini was the first project I was part of in Project Sunride. I took away many lessons from the people I was working with, since I was fortunate to be working with some very experienced people.
 
 <Contents />
 
-### [A chapter]
+### Designing MRAS mini
 
-[What happened, in order.]
+We had a few tight constraints we had to follow. Firstly, the board had to be small enough to fit into the smallest rockets that Sunride has. Secondly, we had decided that we were going to assembly it ourselves, so it needed to be possible for us to assemble by hand.
 
-![MRAS mini post assembly](./images/mras-mini.png)
+It was based around an STM32WB55RGV6, due to it's bluetooth capabilities. We wanted to keep the possibility open for using bluetooth to control the board.
+
+The board had an altimeter, so that the pyro channels can be ignited at the correct stages of the rocket's flight.
 
 ![MRAS mini pre assembly](./images/mras-mini-pre-assembly.png)
 
-[Explain the photo.]
+The board had the same connector for the pyro channels as the existing COTS boards we were using, for backwards compatibility.
+
+![MRAS mini post assembly](./images/mras-mini.png)
+
+We fully assembled the board by hand and ran some test scripts on it to ensure it was all working as expected!
+
+### What I learnt
+
+My biggest lesson from this project was about PCB layout and routing. It gave me a chance to work with people who were more experienced than me in PCB design, and they taught me how to keep routing simple as well as choosing the layout of the components to keep routing easy.
