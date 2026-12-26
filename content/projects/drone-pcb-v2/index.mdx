@@ -1,10 +1,10 @@
 ---
 title: V2 custom PCB
-summary: "The second iteration of a custom PCB for the drone, designed for full autonomy with redundant sensors"
+summary: "A custom flight controller with redundant sensors, running software I wrote in Rust"
 start: "2025"
 status: complete
 kind: hardware
-tags: [pcb-design, embedded-firmware, soldering]
+tags: [pcb-design, embedded-firmware, soldering, rust]
 parent: drone
 ---
 
@@ -14,7 +14,7 @@ The second iteration of a custom PCB for the drone, designed for full autonomy w
 
 ### Building for autonomous flight
 
-This iteration was a significant step up from the previous iteration, and it was intended to fly but due to some silly mistakes, this was not possible. However this was the first one I properly wrote code for (in Rust), and this was the foundation for all future iterations.
+This iteration was a significant step up from the previous iteration. I designed the board with redundant sensors, and wrote the software for it from scratch in Rust. I had all but one of the sensors calibrated and sending back data, and could send it control inputs wirelessly using a nintendo switch controller. A wrong 5V regulator meant this board never flew, but it became the foundation for all future iterations.
 
 Since I wanted autonomous flight, I decided that it would be wise to incorporate reliability into this PCB. I decided to have redundant sensors, all on different buses (I2C, SPI), so that a fault with one sensor would not impair the drone’s ability to fly. 
 
