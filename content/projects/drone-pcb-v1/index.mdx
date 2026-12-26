@@ -12,16 +12,24 @@ Designing a PCB for a drone was very ambitious considering I had never designed 
 
 <Contents />
 
-### [A chapter]
+### The first custom PCB
 
-[What happened, in order.]
+This iteration was just a stepping stone to the final version, and not intended to be the final version. 
+
+For the final version, I had in mind that I wanted a fully autonomous drone, which can handle tight spaces as well as open spaces. I also wanted an option for manual control, with varying levels of automation to assist piloting the drone.
+
+This iteration was probably one of the biggest challenges for me. I had to learn PCB design so that I could build the custom hardware needed for this drone.
 
 ![V1 PCB render](./images/render.png)
+
+The first decisions I made were about choosing the components for the PCB. I decided to copy the components used by the Kakute F7 (the COTS board i used for my V0 drone design), because my main goal was to learn how to build a PCB for a drone, rather than to build something with the specific requirements I needed for now. I also decided to copy the size of the Kakute F7 for this same reason.
+
+![V1 PCB schematic](./images/schematic.png)
+
+The biggest mistake I made with this design was component placement and routing. The routing was far more complex than it needed to be, mainly because of my lack of experience and knowledge of placing the components. I barely had enough space to place all the components in this iteration for this reason, despite only having an accelerometer/gyro and a barometer, plus the MCU and power components. 
+
+The board was a 4 layer board, with the inner layers being a ground plane and a 3V3/5V plane. 
 
 ![V1 PCB top traces](./images/top-traces.png)
 
 ![V1 PCB bottom traces](./images/bottom-traces.png)
-
-![V1 PCB schematic](./images/schematic.png)
-
-[Explain the photo.]

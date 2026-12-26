@@ -1,0 +1,23 @@
+---
+title: V3 custom PCB
+summary: "The third iteration of a custom PCB for the drone, designed for full autonomy with redundant sensors"
+start: "2026"
+status: ongoing
+kind: hardware
+tags: [pcb-design, embedded-firmware, soldering]
+parent: drone
+---
+
+The third iteration of a custom PCB for the drone, designed for full autonomy with redundant sensors.
+
+<Contents />
+
+### Current design decisions
+
+Currently in progress! 
+
+For this iteration I have chosen to get rid of the magnetometer completely, in favour of an external plug-in GPS and compass GNSS module. I have also added back the microSD card, because there are clear advantages to having one rather than just relying on the drone to transmit back the data (out of range/site, unreliable link, etc.). The board uses the same MCU as previous versions, with the STM32F765VGT6, due to it’s capabilities with having the right amount of the required buses, and also being powerful enough to run the software I want it to run while also providing room for more powerful software in the future.
+
+This board has more safeguards in place too, such as protection against over-current and reverse polarity. The board also has 3 sets of redundant sensors, as well as test pads, which make debugging the board and software far easier (as I have learnt, the hard way).
+
+![V3 PCB schematic](./images/v2-pcb-schematic.png)

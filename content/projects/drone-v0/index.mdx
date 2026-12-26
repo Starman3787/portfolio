@@ -8,14 +8,18 @@ tags: [soldering]
 parent: drone
 ---
 
-[A short paragraph about drone on a custom pcb.]
+Building a drone from scratch.
 
 <Contents />
 
-### [A chapter]
+### The first drone
 
-[What happened, in order.]
+The first iteration used only components which were pre-made.
+
+The flight controller was a Kakute F7, which ran Betaflight and was connected to a Typhoon32 ESC. The receiver was a Flysky module which used the S.Bus protocol. It used a 4S LIPO battery. For the most part, there wasn't much specific decision making around choosing these components beyond fitting it within my budget.
 
 ![Kakute F7 PCB](./images/kakute-f7-pcb.png)
 
-[Explain the photo.]
+This build was overall very straightforward. Building a drone like this is very standard process, with many tutorials available online. I had to solder the components together to the correct pins, which mostly consisted of following the user manuals. I also had to configure betaflight.
+
+I managed to fly this drone, but it was very hard to control. While this was a huge achievement, this gave me many ideas for the next iteration of the drone. I wanted the next version of the drone to be easy to control, and have a more complete featureset around automation. There were also a few limitations of betaflight, such as a limit to the number of leds which can be used.

@@ -8,14 +8,32 @@ tags: [pcb-design, embedded-firmware, soldering]
 parent: drone
 ---
 
-[A short paragraph about drone on a custom pcb.]
+The second iteration of a custom PCB for the drone, designed for full autonomy with redundant sensors.
 
 <Contents />
 
-### [A chapter]
+### Building for autonomous flight
 
-[What happened, in order.]
+This iteration was a significant step up from the previous iteration, and it was intended to fly but due to some silly mistakes, this was not possible. However this was the first one I properly wrote code for (in Rust), and this was the foundation for all future iterations.
+
+Since I wanted autonomous flight, I decided that it would be wise to incorporate reliability into this PCB. I decided to have redundant sensors, all on different buses (I2C, SPI), so that a fault with one sensor would not impair the drone’s ability to fly. 
+
+### PCB design
+
+This PCB also had 4 layers, with the inner layers being a ground plane and a 3V3/5V plane.
+
+My routing and component placement for this board was significantly better than any of my previous attempts, hence why I was able to use many more components than in my previous iteration, plus have space to do add some art to the board. One of the other reasons this was possible was because I decided to remove the microSD card slot, and I planned to use a transmitter on the drone to report back data in real time.
 
 ![V2 PCB](./images/v2-pcb.png)
 
-[Explain the photo.]
+### Lessons learnt
+
+There are a few reasons why this PCB was not suitable for flight. The main issue was that the 5V regulator was the wrong model. It should have been an 8610A5, but the board had been assembled with 8610AB instead. This regulator was responsible for converting the battery voltage down to 5V, and fed the 3V3 regulator. Despite this, I was able to do a lot of testing still but only while powering the board using USB. 
+
+There were a few other issues with the board, but compared to the issue with the 5V regulator, these were minor in comparison. The first was that the magnetometer did not work because it ran on 1.8V, but was being given 3V3. The next was that the resistors for the voltage divider to read the battery’s voltage was the wrong way around too. There were a few other minor issues too. None of these issues were enough reason for the drone to be unable to fly, and could have been rectified in one way or another.
+
+The biggest lesson I learnt from this PCB is to thoroughly review everything. 
+
+Fortunately, I was able to make significant progress in the software aspect of the drone. I was able to connect up a nintendo switch controller and a 2.4GHz transmitter to my laptop and receive control inputs from the drone, as well as LED control, and calibration and reading of data from all the sensors except the magnetometer. Despite the large disappointment with the board not being able to fly, I learnt many valuable lessons and got a lot of valuable data, which I could apply to the next iteration.
+
+![V2 PCB](./images/pcb-manufactured.png)
