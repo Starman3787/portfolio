@@ -7,16 +7,24 @@ kind: uni
 parent: esa-ladybird-satellite-course
 ---
 
-[A short paragraph about cubesat mission design.]
+While I was in Belgium for the ESA course, I was introduced to a card game called pyramid nim. The person who introduced the game to us would somehow always win. After playing it a few times I was convinced there had to be some kind of algorithm to win, so I decided to figure it out.
 
 <Contents />
 
-### [A chapter]
+### The game
 
-[What happened, in order.]
+The cards are laid out in rows, in the shape of a pyramid. Two players take it in turns to remove cards. You can take as many cards as you like, but only from one row at a time. Whoever takes the last card loses.
 
 ![Playing pyramid nim](./images/pyramid-nim-playing.JPG)
 
+### Figuring out the algorithm
+
+There is no luck involved in the game, so every layout of the cards is either a winning or a losing one for the player whose turn it is. Rather than starting from the full pyramid, I worked backwards from the end of the game, where there are only a few cards left and it is easy to see who will win.
+
+For example, if it is your turn and there are an odd number of rows left with 1 card in each, you will lose. The same goes for if there are 2 rows left with the same number of cards (as long as it is more than 1), since your opponent can just copy whatever you do in the other row until the very end.
+
+Once you know the losing layouts, the goal becomes simple: always leave your opponent with one of them. So if there are 2 rows and one has an extra card, take the extra card. If there are 3 rows with the same number of cards, remove one row entirely.
+
 ![Figuring out pyramid nim](./images/pyramid-nim.JPG)
 
-[Explain the photo.]
+You can see some of these conditions written on the board in the photo above. By building up from these simple cases to the full pyramid, I had an algorithm to always win!
