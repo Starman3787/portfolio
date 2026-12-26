@@ -1,13 +1,13 @@
 ---
 title: TRACIE app
-summary: "App to display telemtry data from our custom made TRACIE board"
+summary: "An iPhone app and groundstation server which stream live rocket telemetry over bluetooth, with no internet needed"
 start: "2025"
 status: complete
 kind: software
 parent: project-sunride
 ---
 
-Designing and building an app to display telemtry data from our custom made TRACIE board.
+Designing and building an app to display telemetry data from our custom made TRACIE board.
 
 <Contents />
 
@@ -55,4 +55,4 @@ The code for the app can be found [here](https://github.com/TeamSunride/tracie-a
 
 ### Conclusion
 
-We only had around 5-6 months to complete this project, and unfortunately we did not complete it when the year came to an end. We got some of the basic functionality working, such as receiving the data over USB from the groundstation, processing the data, publishing the data over bluetooth from the server to the app, as well as displaying this data in terms of numbers and on a map. I am very happy with what we managed to achieve, given the tight timeline (on top of all the university work at the time), but of course it would have been great to have taken this project to a state where it is regularly used in our rocket launches.
+In around 5-6 months, on top of all the university work, I wrote both the app and the server, and got live data going all the way from the groundstation, over bluetooth, to a map on your phone. This included writing my own bluetooth wrapper in Swift, when the existing packages didn't work. There was more I wanted to add before the year came to an end, but I am very happy with what we managed to achieve.
