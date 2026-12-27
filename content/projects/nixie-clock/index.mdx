@@ -28,6 +28,30 @@ There are also some mechanical rotary switches which control the mode (off/on/ch
 
 Every second the STM32F4 MCU reads the time from the DS3231 module over I2C, and subsequently toggles the seconds lights and sets the time displayed by the nixie tubes.
 
+This is the main part of the loop, which splits the time up into its 6 digits:
+
+```c
+Ds3231_GetTime(&hours, &minutes, &seconds);
+
+Nixie_Display(0, hours / 10);
+Nixie_Display(1, hours % 10);
+Nixie_Display(2, minutes / 10);
+Nixie_Display(3, minutes % 10);
+Nixie_Display(4, seconds / 10);
+Nixie_Display(5, seconds % 10);
+```
+
+Each K155ID1 takes a digit as 4 bits, so to change a digit, 4 pins have to change. I wrote the drivers from scratch and they control the STM32's registers directly, so all 4 pins of a digit are set in a single write:
+
+```c
+GPIOD->BSRR =   (0b1 << pinsTableCopy[0]) |
+                (0b1 << pinsTableCopy[1]) |
+                (0b1 << pinsTableCopy[2]) |
+                (0b1 << pinsTableCopy[3]);
+```
+
+Every 15 minutes the clock also scrambles, where every tube quickly runs through all of its digits. It looks really cool, but it is also good for the tubes. If a nixie tube shows the same digit for too long, the digits which aren't being used can stop lighting up properly (this is called cathode poisoning), and running through all of them helps to prevent it.
+
 The code can be found [here](https://github.com/Starman3787/nixie_clock).
 
 ### Conclusion
