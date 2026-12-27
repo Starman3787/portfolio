@@ -4,6 +4,7 @@ summary: "Using stepper motors to play Megalovania"
 start: "2021"
 status: complete
 kind: software
+tags: [embedded-firmware]
 parent: split-flap
 ---
 
@@ -24,6 +25,21 @@ The algorithm was challenging because everything ran on a single CPU. The algori
 I decided to use the Arduino framework to simplify the software, since this was a minor project which I decided to do while I was building the split-flap display. You can view the code [on github](https://github.com/Starman3787/Stepper-Motor-Music).
 
 The tldr of how it works is as follows: each note has a frequency, and each stepper motor has an array of notes for it to play as well as how long to play each note for. With every iteration of the loop, the software decides whether or not to keep playing the note, or move onto the next note. It also controls the oscillations to make the note.
+
+This is what the start of the song looks like in the code. Each line is a note and how long to play it for:
+
+```c
+uint16_t trackOne[][2] = {
+    // bar 1
+    {D7, 2},
+    {D7, 2},
+    {D8, 4},
+    {A7, 4},
+    {0, 2},
+    {Gs7, 2},
+```
+
+Each note is just the number of microseconds to wait before switching the motor's step pin on or off again. There are 5 of these tracks, one for each motor, and all 5 get played at the same time.
 
 You can here the final result below! This is an edit of "Megalovania", played with stepper motors.
 
