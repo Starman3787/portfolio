@@ -1,31 +1,31 @@
-summary: "[Two or three sentences: aerospace and electrical engineering student, what you build, and what you are looking for.]"
+summary: "Aerospace engineering student who loves building things from scratch, both software and hardware. I founded Quark, a Discord bot which handles over 2.8 million logs a day for more than 120,000 communities, and wrote the software for the robot which won the UK's biggest autonomous robotics competition. I also design PCBs, write embedded software, and have built electronics and software for my university's rockets."
 experience:
   - dates: 2020 – now
     role: Founder and lead engineer
     org: Quark Logger
     orgUrl: https://quark.bot
-    note: "[One or two lines: a Discord logging bot on about 100,000 servers; what you own end to end.]"
-  - dates: "2026"
-    role: AI training contributor
-    org: Askable
-    note: "[One line.]"
+    note: "Built Quark from nothing into one of the most popular bots on Discord, used by over 120,000 communities and handling over 2.8 million logs a day. I started it while I was still at school, and have led it ever since, from the infrastructure to the user experience."
+  - dates: Oct 2026 – Jan 2027
+    role: Line chef
+    org: Stakehaus, Covent Garden
+    note: "Cooking steaks, working on the till, and helping to prepare ingredients and sandwiches."
   - dates: Oct – Dec 2025
     role: Chef
     org: The Irish Way, Sydney
-    note: "[Cooked breakfasts and made sandwiches; trusted with opening and closing.]"
+    note: "Cooked breakfasts, made sandwiches, and was trusted with opening and closing."
   - dates: Nov 2021 – Aug 2025
     role: Back grill and kitchen
     org: Nando's
-    note: "[Trained new starters; covered shifts at short notice; Nandoca of the Month in first month.]"
+    note: "Worked here for almost 4 years alongside school and university. Awarded Nandoca of the Month in my first month, trained new starters, and covered shifts at short notice."
 education:
-  - dates: "[YEAR] – now"
+  - dates: 2023 – now
     place: University of Sheffield
     course: MEng Aerospace Engineering
-    note: "[Gap year 2026/27.]"
+    note: "Member of Project Sunride, the university's rocket building team. Currently on a gap year for 2026/27."
   - dates: "2026"
     place: UNSW Sydney
     course: Exchange year
-    note: "[Control systems, aerospace design, spacecraft systems.]"
+    note: "Studied control systems, aerospace design and spacecraft systems."
 other:
   - Full UK driving licence
   - Level 2 Food Hygiene and Safety
