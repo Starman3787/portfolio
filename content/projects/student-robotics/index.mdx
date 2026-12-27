@@ -44,6 +44,20 @@ In this section I will go into detail how these algorithms used in the robot wor
 
 To understand how a Kalman filter worked, I came across [https://kalmanfilter.net](https://kalmanfilter.net) which derives it from the ground up. Essentially, it uses Newton's equations of motion to estimate how the object moves over time and uses known positioning measurements to correct the position when it can.
 
+This is the part of my code which corrects the estimate. `y` is the difference between where the camera says the robot is and where the filter thinks it is, and `K` (the Kalman gain) decides how much to trust each of them:
+
+```python
+y = updatedState - np.dot(self.observation, self._state)
+S = np.dot(self.observation, np.dot(self.covariance, self.observation.T)) + self.observationNoise
+inv = np.linalg.inv(S.astype(float))
+inv = [[Decimal(i) for i in j] for j in inv]
+K = np.dot(self.covariance, np.dot(self.observation.T, inv))
+eye = np.eye(self.covariance.shape[0])
+eye = [[Decimal(i) for i in j] for j in eye]
+self._state += np.dot(K, y)
+self.covariance = np.dot(eye - np.dot(K, self.observation), self.covariance)
+```
+
 PID controllers are very simple to understand. They are made up of 3 components: proportional (P), integral (I), and derivative (D). Not every component is required for every use case. The object has a current state, and the goal of a PID controller is to get it to reach a desired state.
 
 Let's use the example of the robot going to a cube. There are two dimensions of control required: the speed that the robot goes forward, and the direction the robot is facing. Both these dimensions have their own controller, but I will just focus on the heading dimension to keep the explanation simple for now. Using the camera, the robot can see where the cube is. This provides the robot with data including the relative heading of the cube (the angle the cube is at relative to the robot's forward heading). The goal in this case is to get the robot's heading to line up directly to the cube, i.e. make the relative angle 0. 
