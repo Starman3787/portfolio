@@ -4,6 +4,7 @@ summary: "Safety-critical software for arming and disarming rockets remotely"
 start: "2025"
 status: complete
 kind: software
+tags: [embedded-firmware]
 parent: project-sunride
 ---
 
@@ -45,6 +46,12 @@ The new software addressed every issue:
 
 - How this was addressed: The arming board's access point settings were set so only one connection could be made to it at a time, so only one user is ever in control of arming or disarming it.
 
+  The last number here is the maximum number of connections:
+
+  ```cpp
+  WiFi.softAP(ssid, password, 1, 0, 1);
+  ```
+
 2. Arming was controlled by making a GET request to a particular URL
 
 - How this was addressed: The API was changed so that the arming endpoints were controlled using POST requests.
@@ -52,6 +59,8 @@ The new software addressed every issue:
 3. The webpage which displayed the arming status was unclear
 
 - How this was addressed: The main feature of the page became the arming status, with clear and intuitive colour coding.
+
+  ![The arming page when not armed and when armed](./images/arming-page.png)
 
 4. Arming was controlled by a button with no confirmation
 
