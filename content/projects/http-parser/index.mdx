@@ -1,0 +1,59 @@
+---
+title: HTTP parser
+summary: "An HTTP and JSON parser written from scratch in C, which taught me why embedded software shouldn't use malloc"
+start: "2021"
+status: complete
+kind: software
+tags: [embedded-firmware]
+parent: split-flap
+---
+
+An HTTP and JSON parser written from scratch in C, which I made for my [split flap display](/projects/split-flap).
+
+<Contents />
+
+### Why I needed one
+
+The split flap display gets the price of Bitcoin from an API. On a computer you would just use a library for this, but here everything ran on a microcontroller, and the WiFi chip only gives you the raw text of the response. So I decided to write my own parser to get the data out of it.
+
+It reads the status code, the headers and the body of the response, and if the body is JSON then it parses that too. I wrote it on my laptop first as [its own project](https://github.com/Starman3787/http), and then moved it over to the display.
+
+### The problem with malloc
+
+When you parse a response, you don't know how long anything is going to be. My solution was to use `malloc` to ask for memory while the program was running, and `realloc` to ask for more every time something didn't fit. Every header, every value and every piece of JSON had its own bit of memory, and all of it had to be freed again afterwards.
+
+This caused me a lot of issues. Some of them were my own mistakes, such as reading and writing out of bounds, and I had to use a memory debugger to track them down. But the bigger issue was that `malloc` just isn't a good fit for embedded software. A microcontroller only has a small amount of memory, and there is no operating system to help you when something goes wrong. Constantly asking for and freeing small pieces of memory also leaves gaps which are too small to be used again (fragmentation), so something which has to run for months can work fine at first, and then randomly fail.
+
+### Removing it
+
+In the end I removed every single `malloc` from the display's software. Instead, everything has a fixed size which is decided before the program even runs. This is what a header looked like before:
+
+```c
+typedef struct header {
+    char *key;
+    char *value;
+} Header;
+```
+
+And this is what it looks like now:
+
+```c
+typedef struct header {
+    char key[64];
+    char value[128];
+} Header;
+```
+
+There is a maximum of 16 headers too. The parser also only keeps the one JSON value which it was asked for (the price), rather than storing the whole response.
+
+The downside is that there is now a limit on how big everything can be. But I know exactly what the API sends back, so this isn't a problem, and if something goes wrong the parser returns an error instead of running out of memory. For example, this is used every time the parser moves on to the next character, so it stops if the response ends too early:
+
+```c
+#define INCREMENT_POINTER(pointer) if (*(++pointer) == '\0') return -1;
+```
+
+### What I learnt
+
+Before this I thought of memory as something you just ask for when you need it. Now I think about how much memory something needs before I write it, and I don't use `malloc` in embedded software.
+
+Funnily enough, I ran into fragmentation again years later on a much bigger scale, with [Quark](/projects/quark).
