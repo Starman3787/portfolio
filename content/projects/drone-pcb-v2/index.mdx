@@ -4,7 +4,7 @@ summary: "A custom flight controller with redundant sensors, running software I 
 start: "2025"
 status: complete
 kind: hardware
-tags: [pcb-design, embedded-firmware, soldering, rust]
+tags: [pcb-design, embedded-firmware, soldering, rust, kalman-filtering]
 parent: drone
 ---
 
@@ -17,6 +17,44 @@ The second iteration of a custom PCB for the drone, designed for full autonomy w
 This iteration was a significant step up from the previous iteration. I designed the board with redundant sensors, and wrote the software for it from scratch in Rust. I had all but one of the sensors calibrated and sending back data, and could send it control inputs wirelessly using a nintendo switch controller. A wrong 5V regulator meant this board never flew, but it became the foundation for all future iterations.
 
 Since I wanted autonomous flight, I decided that it would be wise to incorporate reliability into this PCB. I decided to have redundant sensors, all on different buses (I2C, SPI), so that a fault with one sensor would not impair the drone’s ability to fly. 
+
+### Software
+
+There are 3 of each of the main sensors, so the software has to decide which ones to trust. With 3 working sensors it takes the middle value, so one bad reading gets thrown away. If a sensor disagrees with the others for too long, freezes, or stops responding, it gets ignored until it starts agreeing again. With only 2 left it takes the average, or if they disagree, it goes with the one closest to what it was already using:
+
+```rust
+2 => {
+    let (a, b) = (v[0], v[1]);
+    if !differs(a, b, self.threshold(0.5 * (a.norm() + b.norm()))) {
+        Some((a + b) * 0.5)
+    } else if !self.has_prev || (a - self.prev).norm_sq() <= (b - self.prev).norm_sq() {
+        // Two channels that disagree cannot be arbitrated: stay with the one
+        // closer to what we output before.
+        Some(a)
+    } else {
+        Some(b)
+    }
+}
+_ => Some(Vec3::new(
+    med3(v[0].x, v[1].x, v[2].x),
+    med3(v[0].y, v[1].y, v[2].y),
+    med3(v[0].z, v[1].z, v[2].z),
+)),
+```
+
+The software is also written to take off, hover, fly to waypoints, return home and land by itself, and to know what to do when something goes wrong, such as losing GPS or running low on battery.
+
+### Testing it without a drone
+
+Since this board couldn't fly, the software is tested in a flight simulator instead. The simulator models the drone, the wind and every sensor, and runs exactly the same flight code as the drone would. It can also break things on purpose. There are 58 test flights, from a simple hover, to a motor failing, to losing a gyroscope halfway through a flip, and it passes all of them:
+
+![All 58 simulated flights passing](./images/simulator-scenarios.png)
+
+In the flight below, one of the gyroscopes starts giving completely wrong readings at 12 seconds (the red line). The software stops trusting it within 0.3 seconds, and the drone stays within 14cm of its altitude as if nothing had happened:
+
+![Simulated flight where a gyroscope fails](./images/simulator-gyro-failure.png)
+
+Of course, a simulator is not the same as a real flight, so the real test will be on the next board.
 
 ### PCB design
 
