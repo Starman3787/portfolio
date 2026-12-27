@@ -6,9 +6,10 @@ export function SiteName({ home = false }: { home?: boolean }) {
 }
 
 export function Questions() {
+  if (!site.linkedin) return null
   return (
     <p className="small" style={{ marginTop: 48 }}>
-      Questions? <a href={`mailto:${site.email}`}>Email me</a>.
+      Questions? <a href={site.linkedin}>Message me on LinkedIn</a>.
     </p>
   )
 }

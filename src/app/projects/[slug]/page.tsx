@@ -85,7 +85,7 @@ export default async function ProjectPage({ params }: Props) {
         <p className="small" style={p.tags.length ? undefined : { marginTop: 48 }}>
           <Link href="/">{site.name}</Link> » <Link href="/#projects">Projects</Link> » <Link href={`/#${p.kind}`}>{kind}</Link> » <Link href={`/projects/${p.slug}`}>{p.title}</Link>
         </p>
-        <p className="small">Questions? <a href={`mailto:${site.email}`}>Email me</a>.</p>
+        {site.linkedin && <p className="small">Questions? <a href={site.linkedin}>Message me on LinkedIn</a>.</p>}
       </footer>
     </>
   )

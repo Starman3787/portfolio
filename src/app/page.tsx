@@ -14,8 +14,7 @@ const person = {
   '@type': 'Person',
   name: site.name,
   url: site.url,
-  sameAs: [site.github],
-  email: `mailto:${site.email}`,
+  sameAs: [site.github, ...(site.linkedin ? [site.linkedin] : [])],
   knowsAbout: skills.filter((k) => usedSkillIds.has(k.id)).map((k) => k.name),
 }
 
@@ -58,7 +57,7 @@ export default function Home() {
         <p>{site.intro}</p>
         <p>
           <a href="#projects">Projects</a> · <a href="#work">Work</a> · <a href="#skills">Skills</a> · <Link href="/cv">CV</Link> ·{' '}
-          <a href={site.github}>GitHub</a> · <a href={`mailto:${site.email}`}>Email</a>
+          <a href={site.github}>GitHub</a>{site.linkedin && <> · <a href={site.linkedin}>LinkedIn</a></>}
         </p>
 
         <h2 id="projects">Projects</h2>

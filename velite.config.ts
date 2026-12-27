@@ -257,7 +257,7 @@ const site = defineCollection({
   name: 'Site',
   pattern: 'site.yml',
   single: true,
-  schema: s.object({ name: s.string(), url: s.string().default('https://jameschrysaphiades.com'), email: s.string(), github: s.string(), location: s.string(), intro: s.string() }),
+  schema: s.object({ name: s.string(), url: s.string().default('https://jameschrysaphiades.com'), linkedin: s.string().optional(), github: s.string(), location: s.string(), intro: s.string() }),
 })
 
 const cv = defineCollection({

@@ -17,7 +17,7 @@ export default function CvPage() {
       <main id="main">
       <h1>{site.name}</h1>
       <p>
-        {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.github}>{site.github.replace('https://', '')}</a>
+        {site.location} · {site.linkedin && <><a href={site.linkedin}>{site.linkedin.replace(/^https:\/\/(www\.)?|\/$/g, '')}</a> · </>}<a href={site.github}>{site.github.replace('https://', '')}</a>
       </p>
       <p style={{ marginTop: 12 }}>{cv.summary}</p>
 
