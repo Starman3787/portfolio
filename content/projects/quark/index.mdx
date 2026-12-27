@@ -1,10 +1,10 @@
 ---
 title: Quark
-summary: "Quark is a Discord bot used by over 120,000 communities on Discord. It is built on TypeScript and Rust, and runs on a Kubernetes cluster with ClickHouse and Redis Streams."
+summary: "A Discord bot used by over 120,000 communities, which I have been building since 2020. It is built on TypeScript and Rust, and runs on a Kubernetes cluster with ClickHouse and Redis Streams."
 start: "2020"
 status: ongoing
 kind: software
-tags: [typescript, rust, nodejs, kubernetes, clickhouse, redis-streams]
+tags: [typescript, rust, nodejs, kubernetes, docker, clickhouse, redis-streams, aerospike, signoz, posthog]
 cv: true
 links:
   - label: quark.bot
@@ -13,7 +13,7 @@ links:
 
 Quark is a Discord bot used by over 120,000 communities on Discord. It is built on TypeScript and Rust, and runs on a Kubernetes cluster with ClickHouse and Redis Streams.
 
-I started Quark in 2020 when I didn't know much about writing code, and it has grown to become one of the most popular bots on Discord. 
+I started Quark in 2020 when I didn't know much about writing code, and it has grown to become one of the most popular bots on Discord. This is the story of how it got there, from copy+pasted code to 18 hour days rebuilding it for scale, and how much I have changed along with it.
 
 ![Quark's landing page](./images/quark-home.png)
 
@@ -31,7 +31,7 @@ And then from reviewing bots at [top.gg](https://top.gg), I learnt *a lot* about
 
 Sometime around 2020, I shut down my first bot, and took with me the lessons I learnt, to apply it to my next bot... Quark.
 
-### 2020 — Releasing Quark
+### 2020 - Releasing Quark
 
 The very first version of Quark released was built over a couple of months. It was inspired by [top.gg](https://top.gg)'s moderation and helper bot at the time, Luca. Quark was the first coding project where I felt like things finally clicked. All the code was written by me, with no copy+paste from open source repos, as had been the case with my first bot. I finally understood what each line of code did, and this allowed me to focus more on the user-facing experience. I decided that I was going to give my all in developing this bot, and to do things properly. I put a huge emphasis on quality and attention to even the smallest detail. Everything was designed to be intuitive to all users. I even paid to have it hosted on a VPS.
 
@@ -39,44 +39,119 @@ As I mentioned above, the biggest change to my approach was starting from the us
 
 From the day Quark was first published to [top.gg](https://top.gg), it grew faster than I could have expected it to. It maintained steady positive growth, which I believe was due to the fact that it was a genuinely useful product.
 
-### [YEAR] — [When it stopped scaling]
+### 2025 - When it stopped scaling
 
-[The point where the original design gave out. What the symptoms looked like.]
+Up until this point, Quark was a monolith. Everything ran as one big application, which was simple to work on and had got me a long way. However, around January of my second year of university, when Quark was in around 30,000 servers, it started to fall apart.
 
-[Explain the graph: what the line is doing and why.]
+During peak times the bot would get overloaded, hit Discord's ratelimits, and would just be slow in general. For a logging bot this is a big problem, since the busiest moments are exactly when people need their logs the most.
 
-[How you tracked down the cause.]
+At first I had no idea what was causing it. I used [SigNoz](https://signoz.io) to trace what the bot was actually doing, and it turned out that a single endpoint was responsible for 90% of all the requests Quark was making to Discord. It was the one used to fetch a server's audit logs, which Quark needed to work out who had muted or deafened someone in a voice channel. The fix for this was not even a complicated one. I made that feature paid-only, and the ratelimit issue was solved.
 
-Aside: [a short tangent — something odd you found along the way. The page can wander a little; that's part of the voice.]
+The bigger problem was the monolith itself. So I split Quark up into microservices, each running in its own Docker container on Kubernetes, and rewrote the most demanding parts, the connection to Discord and the cache, in Rust. This meant that each part of the bot could be scaled separately, and one part being overloaded would no longer slow down everything else.
 
-[What you changed, and what happened to the graph afterwards.]
+This was the hardest I have ever worked on anything. For a few months I was working 18 hour days, writing code pretty much non-stop for the whole day, on top of university. I was learning how to do most of it as I went along, all while tens of thousands of communities were relying on the bot I was taking apart and rebuilding.
 
-### [YEAR] — [The log pipeline]
+You can see exactly when it happened from my GitHub. Between March and May 2025 I made over 1,900 contributions, and there was only a single day without one:
 
-[Walk through how a deleted message ends up as a log, using the diagram.]
+![My GitHub contributions in 2025, with almost every day filled in from March to May](./images/github-2025.png)
 
-[Discord gateway → gluon-gateway → Redis Stream → serverlog → webhook-2 → nirn-proxy → Discord webhooks. Explain each hop briefly, in the order it happens.]
+This is a single Sunday during that time, in just one of the repos I was working on:
 
-### [YEAR] — [Rewriting the gateway in Rust]
+![Commits I made to Quark's Discord library on Sunday 9 March 2025](./images/commits-march-2025.png)
 
-[Why you came back to it, and what you'd learnt in the meantime.]
+It was worth it. The same architecture has held up from around 30,000 servers to over 120,000 today.
 
-[This is also where the [twilight fork](/projects/twilight-fork/) came from — a sentence on why you had to fork a library.]
+### Letting the data decide
 
-[Explain.]
+For the first few years, most of my decisions about Quark were based on what I would want as a user. This got me surprisingly far, but I am only one user, and I already know how everything works!
 
-### [YEAR] — [Running my own cluster]
+The next breakthrough was using [PostHog](https://posthog.com) for analytics. I could look through user sessions on the website and see exactly where people were getting stuck, as well as which pages were slow. Each of these was something I could go and fix, and many of them were things I would never have noticed myself.
 
-[Moving to your own Kubernetes cluster on Hetzner. The worst outage and what it taught you.]
+The data also proved me wrong. I had originally been pushing for people to use the website more, but the data showed that people used the in-app commands on Discord far more, and seemed to prefer them. So, I stopped pushing the website and made all of Quark's functionality fully accessible using in-app commands instead.
 
-### 2026 — [Logs on the web]
+I also use data to see where the people inviting Quark to their servers are coming from, so I know where to focus my efforts, and to optimise how Quark shows up in search engines (SEO) and in AI answers (GEO).
 
-[The newest chapter: the web log viewer and analytics, built on ClickHouse.]
+Analytics as a whole has changed how I work. I now make decisions informed by data more than anything else, even when it is not the answer I wanted.
 
-[Explain.]
+### How AI changed my job
+
+The most recent breakthrough is my use of AI. At this point, AI writes the majority of Quark's code. The challenge is no longer writing the code, it is ensuring that the code is good, and that standards are maintained in both the codebase and the UI/UX.
+
+I have taken a lot of inspiration from [Lauren Tan](https://github.com/poteto) on this. The main idea is to build feedback loops using deterministic safeguards. AI can ignore an instruction, but it cannot ignore a check which fails. When something fails, the AI finds out straight away and can fix its own mistake before I ever have to look at it. The measures I have in place include:
+
+- Custom lint rules, to enforce how the code should be written, including a ban on all comments
+- Unit tests and end-to-end tests, to make sure everything still works from the smallest function up to what the user sees
+- Hooks, which run the relevant checks automatically whenever the AI thinks it is finished. If anything fails, it gets sent back to fix it. They also stop the AI from skipping the checks altogether
+- A second AI, which reviews the changes made by the first one
+- Formal verification using TLA+ for the most critical part, delivering logs. This works through every possible order of events in a model of the system, to check that a log can never be silently lost. It has already found real bugs
+
+For example, this is the lint rule which bans comments:
+
+```js
+create(context) {
+  return {
+    Program() {
+      const scanned = fileForScan(context.filename ?? context.getFilename());
+      if (!scanned) return;
+      const text = context.sourceCode.getText();
+      for (const hit of bannedComments(scanned, text)) {
+        context.report({ loc: { line: hit.line, column: 0 }, messageId: "comment" });
+      }
+    },
+  };
+},
+```
+
+And these are two of the rules which the log delivery model is checked against. The first says that once everything has settled, every log which was accepted must have either been posted or recorded as dropped. The second says that a log can only ever be posted twice if the result of sending it was lost:
+
+```
+NoSilentLoss ==
+    Settled => \A l \in Logs : acked[l] => (posts[l] > 0 \/ dropped[l])
+
+NoUnexplainedDuplicate == \A l \in Logs : posts[l] > 1 => lost[l]
+```
+
+These verification loops also mean that AI can work for many hours on end, since it can check its own work and keep going without waiting for me. While rewriting part of Quark in Rust, one session ran for over 64 hours (poor Claude):
+
+![Claude 64 hours and 19 minutes into the Rust rewrite, on step 9 of 11](./images/endless-work.jpg)
+
+I am still very much involved. I make the decisions about the design, suggest improvements, and decide on the direction of the product and the infrastructure. I spend far less time typing code than I used to, and far more time thinking about what should be built and whether it is good enough.
+
+### 2026 — Deleting as much as possible
+
+For years the goal was to grow. Right now, the biggest thing I am working on is improving profitability, and the best way I have found to do this is by deleting as much as possible.
+
+I am using data to simplify the infrastructure and find where processes can be combined, since every process I combine removes an extra network hop. I am also rewriting everything in Rust, and downscaling the infrastructure by optimising how much memory and CPU each process uses.
+
+One of the biggest changes was surprisingly small. The cache kept growing until it ran out of memory and got killed, sometimes within hours. It looked like a memory leak, but the memory had actually already been freed. The real cause was fragmentation. glibc splits memory into separate pools (arenas) for different threads, and the cache runs a lot of threads. Each pool ended up full of gaps, where memory had been freed but was stuck in between memory still in use, so it couldn't easily be given back or used by the other pools.
+
+jemalloc is designed to keep fragmentation low, and I also limited it to 4 pools and set it to give back unused memory in the background. Under the same load, peak memory went from 368 MB to 103 MB, and it only took a few lines of Rust:
+
+```rust
+use tikv_jemallocator::Jemalloc;
+
+#[global_allocator]
+static ALLOCATOR: Jemalloc = Jemalloc;
+
+#[used]
+#[unsafe(export_name = "_rjem_malloc_conf")]
+static MALLOC_CONF: &[u8; 33] = b"narenas:4,background_thread:true\0";
+```
+
+Shortly after, I was able to cut the cache down from 32 instances to just 4.
+
+I am also working on quark-luna, my own database written in Rust, which is designed to replace Aerospike. It aims to offer similar performance, while also being able to restart with minimal downtime. It is not in production yet, and I am putting it through a lot of testing first, including simulating crashes and disk failures, since losing data is not an option.
+
+Alongside all of this, I have put a lot of work into hardening Quark's security. Communities trust Quark with their logs, and I take that very seriously.
+
+It is quite funny looking back. I spent months splitting Quark up into lots of small pieces, and now I am carefully putting some of them back together. I don't think either decision was wrong. Splitting it up is what allowed Quark to grow, and I now have the data and the experience to know which pieces actually need to be separate.
 
 ### Conclusion
 
-[Where it stands now, what you'd do differently, what's next.]
+I have been working on Quark since 2020, through school and university, and it has changed just as much as I have. My first bot was mostly copy+pasted code which I didn't understand. Now I run a platform used by over 120,000 communities, and I am building my own database for it.
 
-It's live at [quark.bot](https://quark.bot). [Repo link, if public.]
+The way I work has changed too. I started off just trying to get the code to work. Then I had to learn how to make it scale, then how to listen to the data rather than my own opinions, and now how to get the best out of AI without letting the quality slip.
+
+One thing which hasn't changed is what I learnt from my very first bot: the successful ones have a lot of time, thought, effort and care put into them. 
+
+It's live at [quark.bot](https://quark.bot).
