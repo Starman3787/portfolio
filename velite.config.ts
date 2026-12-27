@@ -232,7 +232,6 @@ const projects = defineCollection({
           }
         }),
       links: s.array(s.object({ label: s.string(), url: s.string() })).default([]),
-      cv: s.boolean().default(false),
       draft: s.boolean().default(false),
       toc: s.toc({ minDepth: 3, maxDepth: 3 }),
       body: s.mdx({ rehypePlugins: [rehypeSlug, rehypeShiftHeadings, rehypeImageSize] }),
@@ -266,9 +265,12 @@ const cv = defineCollection({
   single: true,
   schema: s.object({
     summary: s.string(),
-    experience: s.array(s.object({ dates: s.string(), role: s.string(), org: s.string(), orgUrl: s.string().optional(), note: s.string() })),
-    education: s.array(s.object({ dates: s.string(), place: s.string(), course: s.string(), note: s.string().optional() })),
-    other: s.array(s.string()),
+    // `project` is the slug of the project page the heading links to.
+    experience: s.array(s.object({ dates: s.string(), role: s.string(), org: s.string(), orgUrl: s.string().optional(), project: s.string().optional(), note: s.string(), points: s.array(s.string()) })),
+    projects: s.array(s.object({ dates: s.string(), title: s.string(), project: s.string(), points: s.array(s.string()) })),
+    education: s.array(s.object({ dates: s.string(), place: s.string(), course: s.string(), note: s.string() })),
+    skills: s.array(s.object({ name: s.string(), items: s.string() })),
+    work: s.array(s.object({ dates: s.string(), role: s.string(), org: s.string() })),
   }),
 })
 
@@ -282,7 +284,7 @@ export default defineConfig({
   root: 'content',
   output: { data: '.velite', assets: 'public/static', base: '/static/', name: '[name]-[hash:8].[ext]', clean: true },
   collections: { site, cv, skills, projects },
-  prepare: ({ projects }) => {
+  prepare: ({ projects, cv }) => {
     // A side project whose parent is missing would silently vanish from the home page.
     for (const p of projects) {
       if (!p.parent) continue
@@ -292,6 +294,9 @@ export default defineConfig({
     }
     if (process.env.NODE_ENV === 'production') {
       for (let i = projects.length - 1; i >= 0; i--) if (projects[i].draft) projects.splice(i, 1)
+    }
+    for (const { project } of [...cv.experience, ...cv.projects]) {
+      if (project && !projects.some((p) => p.slug === project)) throw new Error(`content/cv.yml: project "${project}" doesn't exist — use the project's folder name`)
     }
   },
 })

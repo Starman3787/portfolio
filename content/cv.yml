@@ -1,31 +1,67 @@
-summary: "Aerospace engineering student who loves building things from scratch, both software and hardware. I founded Quark, a Discord bot which handles over 2.8 million logs a day for more than 120,000 communities, and wrote the software for the robot which won the UK's biggest autonomous robotics competition. I also design PCBs, write embedded software, and have built electronics and software for my university's rockets."
+summary: "Founder of Quark, a Discord logging bot with over 50 million users, and aerospace engineering student (MEng, graduating summer 2028). Looking for a 2027 software engineering internship, available full time until September."
 experience:
-  - dates: 2020 – now
-    role: Founder and lead engineer
-    org: Quark Logger
+  - dates: 2020 – present
+    role: Founder and Lead Engineer
+    org: Quark
     orgUrl: https://quark.bot
-    note: "Built Quark from nothing into one of the most popular bots on Discord, used by over 120,000 communities and handling over 2.8 million logs a day. I started it while I was still at school, and have led it ever since, from the infrastructure to the user experience."
-  - dates: Oct 2026 – Jan 2027
-    role: Line chef
-    org: Stakehaus, Covent Garden
-    note: "Cooking steaks, working on the till, and helping to prepare ingredients and sandwiches."
-  - dates: Oct – Dec 2025
-    role: Chef
-    org: The Irish Way, Sydney
-    note: "Cooked breakfasts, made sandwiches, and was trusted with opening and closing."
-  - dates: Nov 2021 – Aug 2025
-    role: Back grill and kitchen
-    org: Nando's
-    note: "Worked here for almost 4 years alongside school and university. Awarded Nandoca of the Month in my first month, trained new starters, and covered shifts at short notice."
+    project: quark
+    note: "Founded at 15, and now one of the most popular bots on Discord. Profitable, used by over 127,000 communities, and handling 2.8 million logs a day. Logs show moderators what happened, such as deleted messages and bans."
+    points:
+      - "Split a monolith failing at 30,000 communities into TypeScript and Rust microservices on Kubernetes, during second year of university. The same architecture now handles over four times as many."
+      - "Rewrote the cache and Discord connection in Rust, using Redis Streams, gRPC and Aerospike, to handle hundreds of millions of records and around 900 events a second at peak."
+      - "Cut the cache from 32 instances to 4 by batching database requests and fixing memory fragmentation that looked like a leak (368 MB to 103 MB under the same load)."
+      - "Building a database from scratch in Rust to replace Aerospike, tested by simulating crashes and disk failures. Benchmarks reach 233,000 operations a second on two cores, 17 times Quark's peak."
+      - "Built safeguards for AI agents writing production code: custom lint rules, end-to-end tests and a TLA+ model of log delivery, which found three bugs that could lose or duplicate logs."
+      - "Fixed constant rate limiting by using OpenTelemetry to find one feature making 90% of all requests."
+      - "Learnt from analytics that people preferred commands to the website, so made all of Quark work from Discord."
+projects:
+  - dates: 2019 – present
+    title: Autonomous Drone
+    project: drone
+    points:
+      - "Designed three flight controller circuit boards, with three of each main sensor in case one fails."
+      - "Designed Rust flight software which passes 58 simulated flights, including a gyroscope failing mid-flip."
+  - dates: 2021 – 2024
+    title: Split-Flap Display with HTTP and JSON Parsers in C
+    project: split-flap
+    points:
+      - "Built the mechanics, circuit boards and firmware from scratch, including drivers for the motors, sensors and Wi-Fi."
+  - dates: 2022 – 2023
+    title: Software Lead, Student Robotics
+    project: student-robotics
+    points:
+      - "Won the UK's biggest autonomous robotics competition, coming first in all four virtual matches. Robotics staff called the code the most advanced they had ever seen compete."
+      - "Wrote almost all of the Python software and led three teammates on the rest."
+      - "Learnt Kalman filtering and PID control while still at school, so the robot could navigate without seeing markers."
+  - dates: 2023 – 2025
+    title: Software and Electronics, Project Sunride (University Rocketry Team)
+    project: project-sunride
+    points:
+      - "Wrote an iPhone app (React Native) and ground station server (Node.js, SQLite) to stream live rocket telemetry over Bluetooth, since launch sites often have no internet."
+      - "Rewrote the safety-critical software which arms the rockets, using feedback from the launch team."
+  - dates: "2025"
+    title: Spacecraft Communications Course, ESA Academy
+    project: esa-ladybird-satellite-course
+    points:
+      - "Selected for one of around 30 places. Ran the power system in the only team to save the simulated satellite."
 education:
-  - dates: 2023 – now
+  - dates: 2023 – 2028 (expected)
     place: University of Sheffield
     course: MEng Aerospace Engineering
-    note: "Member of Project Sunride, the university's rocket building team. Currently on a gap year for 2026/27."
-  - dates: "2026"
-    place: UNSW Sydney
-    course: Exchange year
-    note: "Studied control systems, aerospace design and spacecraft systems."
-other:
-  - Full UK driving licence
-  - Level 2 Food Hygiene and Safety
+    note: "73% average, with 93% and 87% in Mathematics. Third year at UNSW Sydney. Year out in 2026/27, returning for final year in September 2027."
+  - dates: 2016 – 2023
+    place: Haberdashers' Boys' School
+    course: A-Levels and GCSEs
+    note: "A* Maths, A* Physics, A Further Maths, A Chemistry. Ten 9s at GCSE."
+skills:
+  - name: Languages
+    items: TypeScript, JavaScript, Rust, Python, C, SQL
+  - name: Tools
+    items: Kubernetes, Docker, Redis, Aerospike, ClickHouse, MySQL, gRPC, OpenTelemetry, Node.js, React, Next.js
+work:
+  - dates: 2026 – present
+    role: Line Chef
+    org: Stakehaus
+  - dates: 2021 – 2025
+    role: Grill and Kitchen
+    org: Nando's (Alongside School and University)

@@ -37,13 +37,12 @@ tags: [typescript, kubernetes]
 links:
   - label: Source
     url: https://github.com/you/repo
-cv: true
 draft: false
 ---
 ```
 
 - `title`: project name.
-- `summary`: one line for the home page and the CV.
+- `summary`: one line for the home page.
 - `start`: `YYYY` or `YYYY-MM`.
 - `end`: same format; omit if not finished.
 - `updated`: ISO date (`YYYY-MM-DD`) of the last real update; optional.
@@ -53,7 +52,6 @@ draft: false
 - `cover`: image for the home-page thumbnail; defaults to the first image in the page body.
 - `tags`: skill ids from `content/skills.yml`.
 - `links`: list of `label` + `url`.
-- `cv`: `true` to list the project on the CV (default `false`).
 - `draft`: `true` to hide the project from production builds (default `false`).
 
 ## 3. Write a project page
@@ -100,7 +98,7 @@ Edit `content/skills.yml`. Each entry has `id` (slug), `name` and `group` (`Soft
 
 ## 5. CV
 
-Edit `content/cv.yml` (and `content/site.yml` for name, LinkedIn link, location). Projects with `cv: true` appear on it automatically. To refresh the PDF:
+Edit `content/cv.yml` (and `content/site.yml` for name, LinkedIn link, location). A project's `project` is its folder name, which its heading links to. The home page's Work list comes from here too. The page prints on one A4 page, so check the PDF is still one page after an edit. To refresh the PDF:
 
 ```
 npm run build && npm run cv:pdf

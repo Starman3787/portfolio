@@ -72,7 +72,7 @@ export default function Home() {
         <table className="work">
           <caption className="sr-only">Work and education</caption>
           <tbody>
-            {cv.experience.map((e) => (
+            {[...cv.experience, ...cv.work].map((e) => (
               <tr key={e.dates + e.role}><th scope="row">{e.dates}</th><td>{e.role}, {e.org}</td></tr>
             ))}
             {cv.education.map((e) => (
