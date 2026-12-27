@@ -4,6 +4,7 @@ summary: "An iPhone app and groundstation server which stream live rocket teleme
 start: "2025"
 status: complete
 kind: software
+tags: [typescript, nodejs]
 parent: project-sunride
 ---
 
@@ -39,6 +40,18 @@ The server was responsible for reading the data received by the groundstation bo
 
 The server also had to manage the initial bluetooth connection from the app client, to start off the peer-to-peer network. The server then would regularly publish updates about the rocket's state to the peer-to-peer network.
 
+This is what the phone connects to. When it asks for data, the server replies with the latest state of the rocket:
+
+```js
+onReadRequest(_offset, callback) {
+  console.info('BLE READ REQUEST');
+  BLEEvent.emit('readRequest', (text) => {
+    const data = Buffer.from(text);
+    callback(this.RESULT_SUCCESS, data.slice(_offset));
+  });
+}
+```
+
 The server was built using Electron, which used Node.js for the backend as well as React for the frontend. It also had an SQLite database for persisting all the datapoints received over USB. This could then be used for later analysis, or even certain "rewind" features which I had in mind for the app which would allow a replay of the rocket launch.
 
 The code for the server is publicly available [here](https://github.com/TeamSunride/tracie-server).
@@ -47,7 +60,7 @@ The code for the server is publicly available [here](https://github.com/TeamSunr
 
 The app was built using React Native. Keeping all the visual elements of this project within React made a lot of sense in terms of simplifying our work.
 
-Even though we did eventually manage to work out the bluetooth connection between the app and the server, it was not without it's difficulties. It took significantly longer than expected to get bluetooth working. Firstly, it was not something that I had ever done before. Secondly, there are so many updates to iPhones that guides on how to implement things, even from a year ago, can quickly become outdated. The same applied even to various packages on Github. Many were a few years old and no longer maintained and no longer worked. I even ended up having to write my own bluetooth wrapper in Swift in order to get the bluetooth manager package working.
+Even though we did eventually manage to work out the bluetooth connection between the app and the server, it was not without it's difficulties. It took significantly longer than expected to get bluetooth working. Firstly, it was not something that I had ever done before. Secondly, there are so many updates to iPhones that guides on how to implement things, even from a year ago, can quickly become outdated. The same applied even to various packages on Github. Many were a few years old and no longer maintained and no longer worked. I even ended up having to add the source code of an existing bluetooth library, which is written in Swift, directly into the app and set it up myself in order to get it working.
 
 One of the other difficulties faced was getting Three.js working to display a 3D model of the rocket. Again, it was an unfamiliar package which I had no experience with, so it required quite a bit of learning and took quite a bit of time to get it working.
 
@@ -55,4 +68,4 @@ The code for the app can be found [here](https://github.com/TeamSunride/tracie-a
 
 ### Conclusion
 
-In around 5-6 months, on top of all the university work, I wrote both the app and the server, and got live data going all the way from the groundstation, over bluetooth, to a map on your phone. This included writing my own bluetooth wrapper in Swift, when the existing packages didn't work. There was more I wanted to add before the year came to an end, but I am very happy with what we managed to achieve.
+In around 5-6 months, on top of all the university work, I wrote both the app and the server, and got live data going all the way from the groundstation, over bluetooth, to a map on your phone. This included getting an existing bluetooth library working inside the app, when just installing the package didn't work. There was more I wanted to add before the year came to an end, but I am very happy with what we managed to achieve.
