@@ -42,6 +42,10 @@ The sound is directed in each direction as the rotating section directs it, whic
 
 The cabinet was designed using LibreCAD in 2D, as each panel is made of plywood and was laser cut. The size of the cabinet had to be based around the height of the rotary section, as minimal spacing is preferred between the speaker and the rotary section, and is also attached to a motor at the bottom of the cabinet. The panels were attached together using L brackets, and the door for the front was attached with a hinge to allow for easy access to the inside of the cabinet.
 
+![LibreCAD drawing of a side panel](./images/side-panel-drawing.png "width=500")
+
+This is one of the side panels. The holes are there to let the sound out from the rotary section.
+
 I wanted the electronics to be as simple and manageable as possible, and this was the main guiding factor when designing the electronics. Firstly, the rotary speaker is designed to specifically be a speaker, rather than an amp. It was designed to connect to the audio jack of my existing amp. Secondly, there is no complex (and unnecessary) electronics inside, and it is mostly made of pre-made parts. Since I am very familar with drone parts, and had some lying around, I used a brushless motor along with an electronic speed controller (ESC) to control the rotary section. The ESC takes pulse width modulation (PWM) as the input signal to set the speed of the motor, so I used a premade PWM controller to control this input. The other circuitry is an audio board, which takes an audio jack input and allows for volume control and it outputs the signal to the speaker itself. Everything is powered from a board with voltage regulators, which takes 12VDC input and steps the voltage down.
 
 ![Rotary speaker electronics](./images/rotary-electronics.png)
