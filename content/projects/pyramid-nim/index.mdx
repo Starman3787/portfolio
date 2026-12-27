@@ -4,6 +4,7 @@ summary: "Figuring out an algorithm to always win a simple card game"
 start: "2025"
 status: complete
 kind: uni
+tags: [python]
 parent: esa-ladybird-satellite-course
 ---
 
@@ -28,3 +29,26 @@ Once you know the losing layouts, the goal becomes simple: always leave your opp
 ![Figuring out pyramid nim](./images/pyramid-nim.JPG)
 
 You can see some of these conditions written on the board in the photo above. By building up from these simple cases to the full pyramid, I had an algorithm to always win!
+
+### Turning it into code
+
+I also have the algorithm as a small Python program, which you can play against. For the bigger layouts there is a neat trick: XOR the number of cards in every row together. If the answer is 0, whoever's turn it is will lose (as long as the other player doesn't make a mistake). So the program looks for a move which makes it 0:
+
+```python
+nim_sum = 0
+for r in rows:
+    nim_sum ^= r
+
+# ...
+
+# Look for a move that makes the nim sum 0.
+for i, r in enumerate(rows):
+    if r > 0:
+        target = r ^ nim_sum
+        if target < r:
+            removal = r - target
+```
+
+It has been tested on every possible layout of the 1, 3, 5, 7 pyramid, and from every layout which can be won, it always makes a winning move. It also turns out that the full pyramid is a losing layout for whoever goes first. So if you ever play it, let your opponent go first!
+
+The code can be found [here](https://github.com/Starman3787/pyramid-nim).
