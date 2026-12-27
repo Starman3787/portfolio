@@ -42,7 +42,7 @@ The next problem to solve was that once the robot had collected a cube, it had t
 
 In this section I will go into detail how these algorithms used in the robot work.
 
-To understand how a Kalman filter worked, I came across [https://kalmanfilter.net](https://kalmanfilter.net) which derives it from the ground up. Essentially, it uses Newton's equations of motion to estimate how the object moves over time and uses known positioning measurements to correct the position when it can.
+To understand how a Kalman filter worked, I came across [https://kalmanfilter.net](https://kalmanfilter.net) which derives it from the ground up. Essentially, it uses a model of how the object moves (in this case, Newton's equations of motion) to estimate its position over time, and uses known positioning measurements to correct the position when it can.
 
 This is the part of my code which corrects the estimate. `y` is the difference between where the camera says the robot is and where the filter thinks it is, and `K` (the Kalman gain) decides how much to trust each of them:
 

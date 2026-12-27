@@ -46,7 +46,7 @@ The software is also written to take off, hover, fly to waypoints, return home a
 
 ### Testing it without a drone
 
-Since this board couldn't fly, the software is tested in a flight simulator instead. The simulator models the drone, the wind and every sensor, and runs exactly the same flight code as the drone would. It can also break things on purpose. There are 58 test flights, from a simple hover, to a motor failing, to losing a gyroscope halfway through a flip, and it passes all of them:
+Since this board couldn't fly, the software is tested in a flight simulator instead. The simulator models the drone, the wind and every sensor, and runs exactly the same flight code as the drone would. It can also break things on purpose. There are 58 test flights, from a simple hover to losing a gyroscope halfway through a flip, and it passes all of them. Passing doesn't always mean that it keeps flying. For example, if a motor fails, it should detect the crash and switch off the other motors:
 
 ![All 58 simulated flights passing](./images/simulator-scenarios.png)
 
@@ -72,6 +72,6 @@ There were a few other issues with the board, but compared to the issue with the
 
 The biggest lesson I learnt from this PCB is to thoroughly review everything. 
 
-Fortunately, I was able to make significant progress in the software aspect of the drone. I was able to connect up a nintendo switch controller and a 2.4GHz transmitter to my laptop and receive control inputs from the drone, as well as LED control, and calibration and reading of data from all the sensors except the magnetometer. Despite the large disappointment with the board not being able to fly, I learnt many valuable lessons and got a lot of valuable data, which I could apply to the next iteration.
+Fortunately, I was able to make significant progress in the software aspect of the drone. I was able to connect up a nintendo switch controller and a 2.4GHz transmitter to my laptop and send control inputs to the drone, as well as LED control, and calibration and reading of data from all the sensors except the magnetometer. Despite the large disappointment with the board not being able to fly, I learnt many valuable lessons and got a lot of valuable data, which I could apply to the next iteration.
 
 ![V2 PCB](./images/pcb-manufactured.png)
