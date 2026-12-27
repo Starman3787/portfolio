@@ -19,6 +19,9 @@
 - id: kubernetes
   name: Kubernetes
   group: Infrastructure
+- id: docker
+  name: Docker
+  group: Infrastructure
 - id: helm
   name: Helm
   group: Infrastructure
@@ -33,6 +36,12 @@
   group: Infrastructure
 - id: opentelemetry
   name: OpenTelemetry
+  group: Infrastructure
+- id: signoz
+  name: SigNoz
+  group: Infrastructure
+- id: posthog
+  name: PostHog
   group: Infrastructure
 - id: cloudflare
   name: Cloudflare
