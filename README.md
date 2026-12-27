@@ -100,7 +100,7 @@ Edit `content/skills.yml`. Each entry has `id` (slug), `name` and `group` (`Soft
 
 ## 5. CV
 
-Edit `content/cv.yml` (and `content/site.yml` for name, email, location). Projects with `cv: true` appear on it automatically. To refresh the PDF:
+Edit `content/cv.yml` (and `content/site.yml` for name, LinkedIn link, location). Projects with `cv: true` appear on it automatically. To refresh the PDF:
 
 ```
 npm run build && npm run cv:pdf
