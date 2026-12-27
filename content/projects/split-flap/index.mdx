@@ -28,6 +28,10 @@ There are a few key components: the spool, the flaps, the rotation control mecha
 
 The spool was made of MDF. The guiding element of the design for the spool was the size of the flaps, and the number of flaps. More and bigger flaps means a bigger circumference for the spool, and vice versa. The spool needed a way to be spun by a separate mechanism. The spool had a steel rod going through the centre, and out each side, to allow the spool to be mounted within the casing. The spool also had a gear attached to one side, to allow a belt to be attached which would turn the spool.
 
+![Laser cutting drawing of the spool](./images/spool-drawing.png "width=400")
+
+The small holes around the outside are what hold the flaps, with one for each of the 40 characters.
+
 The flaps were made of HIPS. I came to this decision based on testing out a variety of materials. I took a look at a few samples. Firstly, they all had to be black, and secondly they all had to offer quite a thin thickness. I chose HIPS because of it's appearance, as well as the noise it made on impact with another flap.
 
 ![Split flap segment](./images/split-flap.png)
@@ -37,6 +41,8 @@ The rotation control mechanism used a stepper motor, to allow for precise contro
 The front panel was surprisingly quite important. The opening which allows the flap to be displayed needs to be a particular size so that the flaps are released and flap down at the correct moment in time. This was calculated using trial and error with a cardboard mockup, before getting the MDF front panel cut.
 
 Every part was laser cut and assembled.
+
+![Laser cutting drawing of the casing for the segments](./images/casing-drawing.png)
 
 ### Building the electronics
 
@@ -49,6 +55,33 @@ In order to calibrate the position of the split flap, the hall effect sensor is 
 When a magnet passes by the hall effect sensor, it is detected and outputs a signal. 
 
 ![Positioning magnet](./images/positioning-magnet.JPG)
+
+Once the software knows where every spool is, it just has to count the steps. Every segment moves at the same time, and each one stops when it reaches its character:
+
+```c
+while (!check_positions_have_been_reached(requiredPositions))
+{
+    for (uint8_t i = 0; i < MODULE_COUNT; i++)
+    {
+        if (requiredPositions[i] != module_positions[i])
+        {
+            write_motor(i);
+            write_motor(i);
+            increment[i]++;
+            if (increment[i] == (STEPS / FLAPS) * MICROSTEPS)
+            {
+                module_positions[i] == (FLAPS - 1) ? module_positions[i] = 0 : module_positions[i]++;
+                increment[i] = 0;
+            }
+        }
+    }
+    delay_ms(12 / MICROSTEPS);
+}
+```
+
+The STM32 version of the software was written in C without using any driver libraries, so I had to write my own drivers for the stepper motors, hall effect sensors, UART and WiFi.
+
+I also wrote my own [HTTP parser](/projects/http-parser) to read the price of Bitcoin from the API. This is where I learnt not to use `malloc` in embedded software. The first version used it everywhere and it caused me a lot of issues, so I ended up removing it completely and giving everything a fixed size instead.
 
 Each segment's driver consists of an A4988 stepper motor driver, as well as a few decoupling capacitors to ensure a smooth supply of power. The segment driver is connected to a central microcontroller, which connects to all the segments and controls and coordinates each one. Initially the central MCU was an STM32F767ZI Nucleo board, which had an ESP8266 connected to it for WiFi connectivity.
 
@@ -71,6 +104,12 @@ So, it made sense to design a driver PCB for each segment as well as a controlle
 ![Split flap segment PCB](./images/split-flap-pcb.png)
 
 For the controller board, this was hugely simplified too. A majority of the issues with the first design came from an issue with reading the data from the ESP8266 chip over UART. I decided to use an ESP32 board for both the WiFi connection and controlling the segments, to remove a point of failure and also because there was no need for such a powerful MCU and the ESP32 could handle everything just fine on it's own.
+
+![Split flap controller PCB design](./images/controller-pcb.png "width=400")
+
+This is what the boards looked like when they arrived, before any of the components were soldered on:
+
+![Unassembled split flap controller PCBs, front and back](./images/controller-pcb-unassembled.png "width=400")
 
 ### Conclusion
 
